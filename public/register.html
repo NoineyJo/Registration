@@ -148,48 +148,66 @@
 
         <!-- Identification -->
         <fieldset class="card">
-          <legend>Identification <small>(provide at least one of the following)</small></legend>
-          <p class="hint">Non-PNG citizens must provide passport details. You will upload copies of your documents in the next step.</p>
-          <p class="error" id="id-error" hidden>Provide at least one form of identification.</p>
+          <legend>Identification</legend>
+          <fieldset class="inline wrap-opts">
+            <legend>Which identification do you have? <span class="req">*</span> <small>(tick all that apply)</small></legend>
+            <label><input type="checkbox" name="id_types" value="passport"> Passport</label>
+            <label><input type="checkbox" name="id_types" value="nid"> National ID card</label>
+            <label><input type="checkbox" name="id_types" value="dl"> Driver's licence</label>
+            <label><input type="checkbox" name="id_types" value="bc"> Birth certificate</label>
+            <label><input type="checkbox" name="id_types" value="other"> Other document</label>
+          </fieldset>
+          <p class="hint">Tick at least one. Non-PNG citizens must provide passport details. You will upload copies of your documents in the next step.</p>
+          <p class="error" id="id-error" hidden>Tick at least one type of identification and enter its number.</p>
 
-          <h3 class="sub">Passport</h3>
-          <div class="grid">
-            <label>Passport number<input name="passport_number" data-id></label>
-            <label>Issuance date<input type="date" name="passport_issue_date"></label>
-            <label>Expiration date<input type="date" name="passport_expiry_date"></label>
-            <label>Place of issuance<input name="passport_place_of_issue"></label>
-            <label>Nationality<input name="passport_nationality" list="countries"></label>
-            <label>Issuing authority<input name="passport_issuing_authority"></label>
+          <div data-when="id_types=passport">
+            <h3 class="sub">Passport</h3>
+            <div class="grid">
+              <label>Passport number <span class="req">*</span><input name="passport_number" data-id required></label>
+              <label>Issuance date<input type="date" name="passport_issue_date"></label>
+              <label>Expiration date<input type="date" name="passport_expiry_date"></label>
+              <label>Place of issuance<input name="passport_place_of_issue"></label>
+              <label>Nationality<input name="passport_nationality" list="countries"></label>
+              <label>Issuing authority<input name="passport_issuing_authority"></label>
+            </div>
           </div>
 
-          <h3 class="sub">National ID card</h3>
-          <div class="grid">
-            <label>National ID card number<input name="nid_number" data-id></label>
-            <label>Issuance date<input type="date" name="nid_issue_date"></label>
-            <label>Expiration date<input type="date" name="nid_expiry_date"></label>
-            <label>Place of issuance<input name="nid_place_of_issue"></label>
+          <div data-when="id_types=nid">
+            <h3 class="sub">National ID card</h3>
+            <div class="grid">
+              <label>National ID card number <span class="req">*</span><input name="nid_number" data-id required></label>
+              <label>Issuance date<input type="date" name="nid_issue_date"></label>
+              <label>Expiration date<input type="date" name="nid_expiry_date"></label>
+              <label>Place of issuance<input name="nid_place_of_issue"></label>
+            </div>
           </div>
 
-          <h3 class="sub">Driver's licence</h3>
-          <div class="grid">
-            <label>Driver's licence number<input name="dl_number" data-id></label>
-            <label>Expiration date<input type="date" name="dl_expiry_date"></label>
-            <label>Place of issuance<input name="dl_place_of_issue"></label>
-            <label>Issuing authority<input name="dl_issuing_authority" placeholder="e.g. MVIL"></label>
+          <div data-when="id_types=dl">
+            <h3 class="sub">Driver's licence</h3>
+            <div class="grid">
+              <label>Driver's licence number <span class="req">*</span><input name="dl_number" data-id required></label>
+              <label>Expiration date<input type="date" name="dl_expiry_date"></label>
+              <label>Place of issuance<input name="dl_place_of_issue"></label>
+              <label>Issuing authority<input name="dl_issuing_authority" placeholder="e.g. MVIL"></label>
+            </div>
           </div>
 
-          <h3 class="sub">Birth certificate</h3>
-          <div class="grid">
-            <label>Birth certificate number<input name="bc_number" data-id></label>
-            <label>Issuance date<input type="date" name="bc_issue_date"></label>
-            <label>Place of issuance<input name="bc_place_of_issue"></label>
-            <label>Issuing authority<input name="bc_issuing_authority"></label>
+          <div data-when="id_types=bc">
+            <h3 class="sub">Birth certificate</h3>
+            <div class="grid">
+              <label>Birth certificate number <span class="req">*</span><input name="bc_number" data-id required></label>
+              <label>Issuance date<input type="date" name="bc_issue_date"></label>
+              <label>Place of issuance<input name="bc_place_of_issue"></label>
+              <label>Issuing authority<input name="bc_issuing_authority"></label>
+            </div>
           </div>
 
-          <h3 class="sub">Other document</h3>
-          <div class="grid">
-            <label>Document type<input name="other_doc_type" placeholder="e.g. Employee ID, Student ID"></label>
-            <label>Document number<input name="other_doc_number" data-id></label>
+          <div data-when="id_types=other">
+            <h3 class="sub">Other document</h3>
+            <div class="grid">
+              <label>Document type <span class="req">*</span><input name="other_doc_type" required placeholder="e.g. Employee ID, Student ID"></label>
+              <label>Document number <span class="req">*</span><input name="other_doc_number" data-id required></label>
+            </div>
           </div>
         </fieldset>
 

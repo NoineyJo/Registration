@@ -97,7 +97,7 @@ input[type=text], input:not([type]), input[type=email], input[type=tel], input[t
 textarea { resize: vertical; }
 .validated input:invalid, .validated select:invalid, .validated textarea:invalid { border-color: var(--err); background: #fff6f5; }
 .req { color: var(--err); }
-label.is-required::after { display: block; content: "Required for non-PNG citizens"; color: var(--err); font-size: .8rem; font-weight: 400; }
+label.must-tick::after { content: "Required for non-PNG citizens"; color: var(--err); font-size: .8rem; font-weight: 400; margin-left: 4px; }
 fieldset.inline { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; margin: 4px 0 8px; }
 fieldset.inline > legend { float: left; width: 100%; font-size: .92rem; font-weight: 600; margin-bottom: 4px; }
 fieldset.inline label, .radio-grid label, label.check { display: flex; flex-direction: row; align-items: center; gap: 8px; font-weight: 400; cursor: pointer; }

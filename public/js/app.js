@@ -134,12 +134,12 @@ function applyConditions() {
   // Non-PNG citizens must give passport details.
   const nat = form.elements.nationality.value.trim();
   const pngCitizen = /^papua new guinea$|^png$/i.test(nat);
-  form.elements.passport_number.required = !pngCitizen && nat !== '';
-  form.elements.passport_number.closest('label').classList.toggle('is-required', form.elements.passport_number.required);
+  const passportBox = $('input[name="id_types"][value="passport"]', form);
+  passportBox.closest('label').classList.toggle('must-tick', !pngCitizen && nat !== '' && !passportBox.checked);
 }
 form.addEventListener('input', applyConditions);
 form.addEventListener('change', () => {
-  if ($$('[data-id]', form).some((i) => i.value.trim())) $('#id-error').hidden = true;
+  if (fieldValue('id_types').length) $('#id-error').hidden = true;
   if (fieldValue('individual_situation').length) $('#situation-error').hidden = true;
 });
 form.addEventListener('change', applyConditions);
@@ -175,6 +175,7 @@ function collectForm() {
   delete out.place_of_birth_other;
   if (out.occupation === '__other') out.occupation = out.occupation_other || '';
   delete out.occupation_other;
+  delete out.id_types; // the ID numbers themselves are saved; the tick boxes only open the fields
   return out;
 }
 
@@ -184,9 +185,15 @@ form.addEventListener('submit', (e) => {
   form.classList.add('validated');
   const errors = [];
 
-  const hasId = $$('[data-id]', form).some((i) => i.value.trim());
-  $('#id-error').hidden = hasId;
-  if (!hasId) errors.push('Provide at least one form of identification.');
+  const hasId = fieldValue('id_types').length > 0;
+  const idError = $('#id-error');
+  const nat = form.elements.nationality.value.trim();
+  const needsPassport = !/^papua new guinea$|^png$/i.test(nat) && !fieldValue('id_types').includes('passport');
+  idError.textContent = needsPassport
+    ? 'Non-PNG citizens must provide passport details: tick Passport and enter the passport number.'
+    : 'Tick at least one type of identification and enter its number.';
+  idError.hidden = hasId && !needsPassport;
+  if (!idError.hidden) errors.push(idError.textContent);
 
   const hasSituation = fieldValue('individual_situation').length > 0;
   $('#situation-error').hidden = hasSituation;
@@ -198,7 +205,7 @@ form.addEventListener('submit', (e) => {
     box.textContent = 'Please fix the highlighted fields before continuing.';
     box.hidden = false;
     if (!valid) form.reportValidity();
-    else (hasId ? $('#situation-error') : $('#id-error')).scrollIntoView({ block: 'center' });
+    else (idError.hidden ? $('#situation-error') : idError).scrollIntoView({ block: 'center' });
     return;
   }
   box.hidden = true;
