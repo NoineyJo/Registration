@@ -1,0 +1,27 @@
+# Render Blueprint for the IRC TIN Registration Portal (test hosting).
+# In Render: New → Blueprint → pick the NoineyJo/Registration repository.
+#
+# A persistent disk is required so the CSV file and uploads survive restarts
+# and redeploys. Render only attaches disks to paid instances, so the plan is
+# "starter". The disk is mounted at /var/data and the app writes there.
+
+services:
+  - type: web
+    name: irc-tin-registration
+    runtime: node
+    plan: starter
+    region: singapore          # closest Render region to Papua New Guinea
+    branch: main
+    autoDeploy: true           # every push to main redeploys
+    buildCommand: npm install  # no packages today; kept for future ones
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: tin-data
+      mountPath: /var/data
+      sizeGB: 1

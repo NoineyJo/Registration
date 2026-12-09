@@ -42,6 +42,22 @@ npm start                 # or: node server/server.js
 
 Environment variables: `PORT` (default 3000), `HOST` (default 0.0.0.0), `DATA_DIR` (default ./data).
 
+## Test hosting on Render
+
+`render.yaml` sets everything up:
+- **Region:** Singapore.
+- **Start command:** `npm start`.
+- **Health check:** `/api/health`.
+- **Storage:** a 1 GB persistent disk at `/var/data`, which is where the CSV file and uploads are written.
+
+1. Sign in at https://dashboard.render.com with your GitHub account.
+2. Go to **New → Blueprint**, pick **NoineyJo/Registration**, then select **Apply**.
+3. When it shows **Live**, open the `https://irc-tin-registration.onrender.com` address (or the one Render shows).
+
+Every push to `main` redeploys the site automatically. To download the CSV, open the service's **Shell** tab and run `cat /var/data/tin2_individual.csv`, or use the disk's SCP access.
+
+Persistent disks only work on paid instances, so the Blueprint uses the **Starter** plan. If you switch to the free plan, delete the `disk:` block. The site will still work, but every application is lost when the service restarts or sleeps.
+
 ## Hosting notes
 
 - **The camera needs HTTPS.** Browsers allow the camera only on `https://` sites and on `localhost`. Put the app behind HTTPS (IIS/nginx reverse proxy, or a host that provides HTTPS).
