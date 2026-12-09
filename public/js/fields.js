@@ -159,3 +159,52 @@ export function provinceOfTown(town) {
   for (const [prov, towns] of Object.entries(PNG_PROVINCES)) if (towns.includes(town)) return prov;
   return null;
 }
+
+// ---------- Occupations (grouped for the occupation dropdown) ----------
+export const OCCUPATIONS = {
+  'Government & public service': [
+    'Public servant', 'Local-level government officer', 'Police officer', 'Correctional services officer',
+    'Defence force member (PNGDF)', 'Customs / immigration officer', 'Elected official / politician',
+  ],
+  'Education': [
+    'Teacher – elementary / primary', 'Teacher – secondary', 'Lecturer / tutor', 'School administrator',
+  ],
+  'Health': [
+    'Doctor', 'Nurse', 'Midwife', 'Health extension officer', 'Community health worker',
+    'Pharmacist', 'Dentist', 'Laboratory technician',
+  ],
+  'Business, finance & administration': [
+    'Business owner', 'Manager / executive', 'Accountant', 'Bank officer', 'Insurance officer',
+    'Clerk / administration officer', 'Secretary / receptionist', 'Human resources officer',
+    'Sales / marketing officer',
+  ],
+  'Legal': ['Lawyer', 'Magistrate / judge', 'Paralegal / legal officer'],
+  'Engineering, ICT & science': [
+    'Engineer – civil', 'Engineer – mechanical', 'Engineer – electrical', 'ICT / IT officer',
+    'Surveyor', 'Architect / draftsperson', 'Scientist / researcher', 'Environmental officer',
+  ],
+  'Mining, oil & gas': [
+    'Mine worker', 'Geologist', 'Plant / heavy equipment operator', 'Driller', 'Process / plant technician',
+  ],
+  'Construction & trades': [
+    'Builder / carpenter', 'Electrician', 'Plumber', 'Mechanic', 'Welder / boilermaker',
+    'Painter', 'Labourer',
+  ],
+  'Agriculture, fishing & forestry': [
+    'Farmer / grower', 'Coffee / cocoa / copra grower', 'Oil palm grower', 'Livestock farmer',
+    'Fisher', 'Forestry worker', 'Agricultural extension officer',
+  ],
+  'Transport & logistics': [
+    'Driver (PMV / truck / taxi)', 'Pilot', 'Seafarer / ship crew', 'Storeman / warehouse worker',
+    'Logistics / freight officer',
+  ],
+  'Hospitality, retail & services': [
+    'Shop assistant / retail worker', 'Market vendor', 'Cook / chef', 'Hotel / hospitality worker',
+    'Security guard', 'Cleaner', 'Hairdresser / beautician', 'Tour guide',
+  ],
+  'Church, community & media': [
+    'Pastor / church worker', 'NGO / community worker', 'Journalist / media worker',
+    'Artist / carver / musician',
+  ],
+  'Not in paid work': ['Student', 'Homemaker', 'Retired', 'Unemployed'],
+};

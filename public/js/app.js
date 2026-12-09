@@ -2,7 +2,7 @@
 // Flow: question (Individual / Enterprise) → TIN 2 form → documents → selfie → thank you.
 // Nothing is sent to the server until the taxpayer selects Next on the selfie step.
 
-import { POI, poiCategory, checkPoiRule, makeReference, storedDocName, PNG_PROVINCES, OUTSIDE_PNG, provinceOfTown } from './fields.js';
+import { POI, poiCategory, checkPoiRule, makeReference, storedDocName, PNG_PROVINCES, OUTSIDE_PNG, provinceOfTown, OCCUPATIONS } from './fields.js';
 import { saveApplication, serverAvailable } from './demo-store.js';
 
 // Demo mode: no server (e.g. GitHub Pages). Applications are saved in this browser.
@@ -85,6 +85,10 @@ const form = $('#tin2-form');
     `<optgroup label="Not listed">${opt('__other', 'Other – village, town not listed, or overseas')}</optgroup>`);
   $('#province-of-birth').insertAdjacentHTML('beforeend',
     Object.keys(PNG_PROVINCES).map((p) => opt(p)).join('') + opt(OUTSIDE_PNG));
+  $('#occupation').insertAdjacentHTML('beforeend',
+    Object.entries(OCCUPATIONS).map(([group, jobs]) =>
+      `<optgroup label="${group}">${jobs.map((j) => opt(j)).join('')}</optgroup>`).join('') +
+    `<optgroup label="Not listed">${opt('__other', 'Other – please specify')}</optgroup>`);
   // Picking a town fills in its province.
   $('#place-of-birth').addEventListener('change', (e) => {
     const prov = provinceOfTown(e.target.value);
@@ -153,6 +157,8 @@ function collectForm() {
   // "Other" place of birth: store what the applicant typed in the place_of_birth column.
   if (out.place_of_birth === '__other') out.place_of_birth = out.place_of_birth_other || '';
   delete out.place_of_birth_other;
+  if (out.occupation === '__other') out.occupation = out.occupation_other || '';
+  delete out.occupation_other;
   return out;
 }
 

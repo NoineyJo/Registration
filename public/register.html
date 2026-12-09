@@ -112,7 +112,12 @@
               <select name="province_of_birth" id="province-of-birth" required><option value="">Select province…</option></select>
             </label>
             <label>Nationality <span class="req">*</span><input name="nationality" list="countries" value="Papua New Guinea" required></label>
-            <label>Occupation<input name="occupation" autocomplete="organization-title"></label>
+            <label>Occupation
+              <select name="occupation" id="occupation"><option value="">Select occupation…</option></select>
+            </label>
+            <label data-when="occupation=__other">Occupation (please specify) <span class="req">*</span>
+              <input name="occupation_other" required>
+            </label>
             <label>Marital status <span class="req">*</span>
               <select name="marital_status" required>
                 <option value="">Select…</option><option>Single</option><option>Married</option><option>Defacto</option>
