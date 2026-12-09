@@ -139,6 +139,7 @@ function validateTin2(input) {
   need('nationality', 'Nationality');
   need('marital_status', 'Marital status');
   need('phone1', 'Phone number 1');
+  need('email', 'E-mail address');
   need('resident', 'Residency');
   need('individual_situation', 'Individual situation');
   need('declaration_name', 'Declaration name');
