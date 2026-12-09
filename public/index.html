@@ -7,7 +7,6 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/demo-banner.js"></script>
-  <script type="module" src="js/landing.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -31,21 +30,22 @@
 
     <section class="card cta-card">
       <h2>Apply for a TIN online</h2>
-      <p>Takes about 15 minutes. Before you start, tick each item to confirm you have it ready.</p>
+      <p>Takes about 15 minutes. Before you start, make sure you have the following ready.</p>
 
-      <fieldset class="checklist" id="checklist">
-        <legend>Pre-application checklist</legend>
-        <label><input type="checkbox" required> <span><strong>A valid e-mail address</strong> – IRC will contact you by e-mail about your application.</span></label>
-        <label><input type="checkbox" required> <span><strong>A phone number</strong> where IRC can reach you.</span></label>
-        <label><input type="checkbox" required> <span><strong>Proof of identity</strong> – usually a Passport, National ID Card or Driver's Licence (some other document combinations are also accepted). Non-PNG citizens need a passport.</span></label>
-        <label><input type="checkbox" required> <span><strong>Copies of your documents</strong> as PDF, JPG or PNG files (5 MB or less each). A clear phone photo is fine.</span></label>
-        <label><input type="checkbox" required> <span><strong>A camera</strong> on your phone or computer to take a selfie.</span></label>
+      <div class="checklist">
+        <h3>Pre-application checklist</h3>
+        <ul>
+          <li><strong>A valid e-mail address</strong> – IRC will contact you by e-mail about your application.</li>
+          <li><strong>A phone number</strong> where IRC can reach you.</li>
+          <li><strong>Proof of identity</strong> – usually a Passport, National ID Card or Driver's Licence (some other document combinations are also accepted). Non-PNG citizens need a passport.</li>
+          <li><strong>Copies of your documents</strong> as PDF, JPG or PNG files (5 MB or less each). A clear phone photo is fine.</li>
+          <li><strong>A camera</strong> on your phone or computer to take a selfie.</li>
+        </ul>
         <p class="hint">Also have these if they apply to you: your bank account details, and your business name and address if you are a sole trader.</p>
-      </fieldset>
+      </div>
 
       <div class="cta-actions">
-        <a class="btn btn-primary is-disabled" id="start-btn" href="register.html" target="_blank" rel="noopener" aria-disabled="true">Start TIN registration ↗</a>
-        <span class="hint" id="start-hint">Tick all items above to start.</span>
+        <a class="btn btn-primary" id="start-btn" href="register.html" target="_blank" rel="noopener">Start TIN registration ↗</a>
       </div>
     </section>
 
