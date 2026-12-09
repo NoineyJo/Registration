@@ -183,3 +183,6 @@ dl.fields dt, dl.fields dd { padding: 7px 10px; border-bottom: 1px solid var(--l
 dl.fields dt { color: var(--muted); font-weight: 600; }
 dl.fields dd { word-break: break-word; }
 @media print { .demo-banner { display: none !important; } }
+
+/* read-only (auto-filled) select */
+select.locked { background: #eceef1; color: #4a525d; border-color: #d4d9df; cursor: not-allowed; }

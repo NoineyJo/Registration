@@ -89,11 +89,27 @@ const form = $('#tin2-form');
     Object.entries(OCCUPATIONS).map(([group, jobs]) =>
       `<optgroup label="${group}">${jobs.map((j) => opt(j)).join('')}</optgroup>`).join('') +
     `<optgroup label="Not listed">${opt('__other', 'Other – please specify')}</optgroup>`);
-  // Picking a town fills in its province.
-  $('#place-of-birth').addEventListener('change', (e) => {
-    const prov = provinceOfTown(e.target.value);
-    if (prov) $('#province-of-birth').value = prov;
-  });
+  // Province of birth is greyed out and filled in from the town chosen.
+  // Only "Other" (village, unlisted town or overseas) lets the taxpayer pick it.
+  const place = $('#place-of-birth');
+  const prov = $('#province-of-birth');
+  const blockWhenLocked = (e) => { if (prov.classList.contains('locked') && e.key !== 'Tab') e.preventDefault(); };
+  prov.addEventListener('mousedown', blockWhenLocked);
+  prov.addEventListener('keydown', blockWhenLocked);
+  function syncProvince() {
+    const other = place.value === '__other';
+    const fromTown = provinceOfTown(place.value);
+    if (!other) prov.value = fromTown || '';
+    prov.classList.toggle('locked', !other);
+    prov.tabIndex = other ? 0 : -1;
+    prov.setAttribute('aria-readonly', String(!other));
+    prov.options[0].textContent = other ? 'Select province…' : 'Filled in from place of birth';
+    $('#province-hint').textContent = other
+      ? 'Choose the province, or "Born outside Papua New Guinea".'
+      : 'Filled in automatically when you choose your place of birth.';
+  }
+  place.addEventListener('change', syncProvince);
+  syncProvince();
 })();
 form.elements.date_of_birth.max = new Date().toISOString().slice(0, 10);
 
