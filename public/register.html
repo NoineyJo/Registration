@@ -272,10 +272,30 @@
 
         <!-- Fiscal year -->
         <fieldset class="card">
-          <legend>Fiscal year <small>(only if different from the calendar year)</small></legend>
-          <div class="grid">
-            <label>Start (DD/MM)<input name="fiscal_start" pattern="^(0[1-9]|[12]\d|3[01])/(0[1-9]|1[0-2])$" placeholder="01/07"></label>
-            <label>End (DD/MM)<input name="fiscal_end" pattern="^(0[1-9]|[12]\d|3[01])/(0[1-9]|1[0-2])$" placeholder="30/06"></label>
+          <legend>Fiscal year</legend>
+          <fieldset class="inline">
+            <legend>Your fiscal (income) year is: <span class="req">*</span></legend>
+            <label><input type="radio" name="fiscal_year_type" value="Same as calendar year" required checked> Same as calendar year (1 January – 31 December)</label>
+            <label><input type="radio" name="fiscal_year_type" value="Different to calendar year"> Different to calendar year</label>
+          </fieldset>
+          <div data-when="fiscal_year_type=Different to calendar year">
+            <div class="grid">
+              <fieldset class="daymonth">
+                <legend>Fiscal year start <span class="req">*</span></legend>
+                <div class="pair">
+                <select name="fiscal_start_day" aria-label="Start day" required data-days></select>
+                <select name="fiscal_start_month" aria-label="Start month" required data-months></select>
+                </div>
+              </fieldset>
+              <fieldset class="daymonth">
+                <legend>Fiscal year end <span class="req">*</span></legend>
+                <div class="pair">
+                <select name="fiscal_end_day" aria-label="End day" required data-days></select>
+                <select name="fiscal_end_month" aria-label="End month" required data-months></select>
+                </div>
+              </fieldset>
+            </div>
+            <p class="hint">For example, a fiscal year from 1 July to 30 June.</p>
           </div>
         </fieldset>
 

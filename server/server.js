@@ -162,6 +162,14 @@ function validateTin2(input) {
     need('bank_account_number', 'Bank account number');
     need('bank_name', 'Bank');
   }
+  need('fiscal_year_type', 'Fiscal year');
+  if (f.fiscal_year_type === 'Different to calendar year') {
+    const ddmm = /^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])$/;
+    if (!ddmm.test(f.fiscal_start)) errors.push('Fiscal year start (day and month) is required.');
+    if (!ddmm.test(f.fiscal_end)) errors.push('Fiscal year end (day and month) is required.');
+  } else {
+    f.fiscal_start = ''; f.fiscal_end = '';
+  }
   if (f.has_representative === 'Yes') {
     need('rep_name', 'Representative name');
     need('rep_type', 'Representative type');

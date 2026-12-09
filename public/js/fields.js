@@ -27,7 +27,7 @@ export const TIN2_FIELDS = [
   'has_bank_account', 'bank_account_name', 'bank_account_number', 'bank_name',
   'bank_branch', 'bank_city',
   // Fiscal year
-  'fiscal_start', 'fiscal_end',
+  'fiscal_year_type', 'fiscal_start', 'fiscal_end',
   // Representative
   'has_representative', 'rep_name', 'rep_type', 'rep_tax_agent_number', 'rep_reason',
   'rep_phone', 'rep_email', 'rep_send_correspondence', 'rep_comments',

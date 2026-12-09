@@ -186,3 +186,7 @@ dl.fields dd { word-break: break-word; }
 
 /* read-only (auto-filled) select */
 select.locked { background: #eceef1; color: #4a525d; border-color: #d4d9df; cursor: not-allowed; }
+
+/* day + month pickers */
+fieldset.daymonth > legend { font-size: .92rem; font-weight: 600; margin-bottom: 4px; padding: 0; }
+fieldset.daymonth .pair { display: grid; grid-template-columns: 90px 1fr; gap: 8px; }

@@ -89,6 +89,12 @@ const form = $('#tin2-form');
     Object.entries(OCCUPATIONS).map(([group, jobs]) =>
       `<optgroup label="${group}">${jobs.map((j) => opt(j)).join('')}</optgroup>`).join('') +
     `<optgroup label="Not listed">${opt('__other', 'Other – please specify')}</optgroup>`);
+  // Fiscal year day / month pickers.
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  $$('[data-days]').forEach((sel) => sel.insertAdjacentHTML('beforeend', '<option value="">Day</option>' +
+    Array.from({ length: 31 }, (_, i) => opt(String(i + 1).padStart(2, '0'), String(i + 1))).join('')));
+  $$('[data-months]').forEach((sel) => sel.insertAdjacentHTML('beforeend', '<option value="">Month</option>' +
+    MONTHS.map((m, i) => opt(String(i + 1).padStart(2, '0'), m)).join('')));
   // Province of birth is greyed out and filled in from the town chosen.
   // Only "Other" (village, unlisted town or overseas) lets the taxpayer pick it.
   const place = $('#place-of-birth');
@@ -175,7 +181,12 @@ function collectForm() {
   delete out.place_of_birth_other;
   if (out.occupation === '__other') out.occupation = out.occupation_other || '';
   delete out.occupation_other;
-  delete out.id_types; // the ID numbers themselves are saved; the tick boxes only open the fields
+  delete out.id_types;
+  // Fiscal year start / end saved as DD/MM, as on the paper form.
+  for (const k of ['fiscal_start', 'fiscal_end']) {
+    out[k] = out[`${k}_day`] && out[`${k}_month`] ? `${out[`${k}_day`]}/${out[`${k}_month`]}` : '';
+    delete out[`${k}_day`]; delete out[`${k}_month`];
+  } // the ID numbers themselves are saved; the tick boxes only open the fields
   return out;
 }
 
