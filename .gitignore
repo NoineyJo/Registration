@@ -1,0 +1,4 @@
+# Taxpayer data must never be committed
+data/
+node_modules/
+.env

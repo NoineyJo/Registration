@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TIN Registration | MyIRC</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">IRC</span>
+        <span class="brand-text"><strong>Internal Revenue Commission</strong><small>TIN Registration</small></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap page">
+    <ol class="stepper" id="stepper" hidden>
+      <li data-step="form">Your details</li>
+      <li data-step="documents">Documents</li>
+      <li data-step="selfie">Selfie</li>
+      <li data-step="done">Finished</li>
+    </ol>
+
+    <!-- ============ STEP 0: who is registering ============ -->
+    <section class="step" id="step-type">
+      <h1>Taxpayer registration</h1>
+      <form id="type-form" class="card narrow" novalidate>
+        <fieldset>
+          <legend class="q">I want to register as:</legend>
+          <label class="choice">
+            <input type="radio" name="taxpayer_type" value="individual" required>
+            <span><strong>A) Individual</strong><small>A person: salary or wage earner, sole trader, investment income earner</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="taxpayer_type" value="enterprise">
+            <span><strong>B) Enterprise</strong><small>A company, partnership, trust, association or other organisation</small></span>
+          </label>
+        </fieldset>
+        <p class="error" id="type-error" hidden>Please choose one option.</p>
+        <div class="actions"><button class="btn btn-primary" type="submit">Submit</button></div>
+      </form>
+    </section>
+
+    <!-- Enterprise placeholder (next phase) -->
+    <section class="step" id="step-enterprise" hidden>
+      <div class="card narrow">
+        <h1>Enterprise registration (Form TIN 1)</h1>
+        <p>Online registration for enterprises is coming soon.</p>
+        <div class="actions"><button class="btn" type="button" data-go="type">← Back</button></div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 1: TIN 2 form ============ -->
+    <section class="step" id="step-form" hidden>
+      <h1>TIN application – Individual <span class="tag">Form TIN 2</span></h1>
+      <p class="lead">Fields marked <span class="req">*</span> are required. Complete the form from top to bottom, then select <strong>Next</strong>.</p>
+
+      <form id="tin2-form" novalidate>
+        <!-- Reason -->
+        <fieldset class="card">
+          <legend>Reason for completing this form</legend>
+          <div class="radio-grid">
+            <label><input type="radio" name="reason" value="Register an individual as a taxpayer" required checked> Register an individual as a taxpayer</label>
+            <label><input type="radio" name="reason" value="Change contact or other registration details"> Change contact or other registration details</label>
+            <label><input type="radio" name="reason" value="Close an individual taxpayer file (e.g. deceased)"> Close an individual taxpayer file (e.g. deceased)</label>
+            <label><input type="radio" name="reason" value="Request a re-print of TIN certificate"> Request a re-print of TIN certificate</label>
+          </div>
+        </fieldset>
+
+        <!-- Personal details -->
+        <fieldset class="card">
+          <legend>Full name and details of applicant</legend>
+          <div class="grid">
+            <label>Title <span class="req">*</span>
+              <select name="title" required>
+                <option value="">Select…</option><option>Mr</option><option>Mrs</option><option>Ms</option><option>Other</option>
+              </select>
+            </label>
+            <label data-when="title=Other">If other, specify <span class="req">*</span>
+              <input name="title_other" required placeholder="e.g. Dr, Rev, Hon">
+            </label>
+            <label>Last name <span class="req">*</span><input name="last_name" required autocomplete="family-name"></label>
+            <label>First name <span class="req">*</span><input name="first_name" required autocomplete="given-name"></label>
+            <label>Middle name<input name="middle_name" autocomplete="additional-name"></label>
+            <fieldset class="inline">
+              <legend>Sex <span class="req">*</span></legend>
+              <label><input type="radio" name="sex" value="Female" required> Female</label>
+              <label><input type="radio" name="sex" value="Male"> Male</label>
+            </fieldset>
+            <label>Date of birth <span class="req">*</span><input type="date" name="date_of_birth" required autocomplete="bday"></label>
+            <fieldset class="inline">
+              <legend>Is the date of birth approximate?</legend>
+              <label><input type="radio" name="dob_approximate" value="No" checked> No</label>
+              <label><input type="radio" name="dob_approximate" value="Yes"> Yes</label>
+            </fieldset>
+            <label>Place of birth <span class="req">*</span><input name="place_of_birth" required></label>
+            <label>Province / state of birth<input name="province_of_birth" list="provinces"></label>
+            <label>Nationality <span class="req">*</span><input name="nationality" list="countries" value="Papua New Guinea" required></label>
+            <label>Occupation<input name="occupation" autocomplete="organization-title"></label>
+            <label>Marital status <span class="req">*</span>
+              <select name="marital_status" required>
+                <option value="">Select…</option><option>Single</option><option>Married</option><option>Defacto</option>
+                <option>Separated</option><option>Divorced</option><option>Widowed</option>
+              </select>
+            </label>
+            <label>Maiden name <small>(if applicable)</small><input name="maiden_name"></label>
+            <label>Mother's last name<input name="mother_last_name"></label>
+            <label>Father's first name<input name="father_first_name"></label>
+            <label>Father's last name<input name="father_last_name"></label>
+            <label data-when="reason=Close an individual taxpayer file (e.g. deceased)">Deceased date <span class="req">*</span><input type="date" name="deceased_date" required></label>
+          </div>
+        </fieldset>
+
+        <!-- Contact -->
+        <fieldset class="card">
+          <legend>Contact details</legend>
+          <div class="grid">
+            <label>Phone number 1 <span class="req">*</span><input type="tel" name="phone1" required autocomplete="tel" placeholder="+675 7xxx xxxx"></label>
+            <label>Phone number 2<input type="tel" name="phone2"></label>
+            <label>Work phone<input type="tel" name="work_phone"></label>
+            <label>Ext.<input name="work_ext" inputmode="numeric"></label>
+            <label>Fax<input type="tel" name="fax"></label>
+            <label>E-mail address<input type="email" name="email" autocomplete="email"></label>
+          </div>
+        </fieldset>
+
+        <!-- Identification -->
+        <fieldset class="card">
+          <legend>Identification <small>(provide at least one of the following)</small></legend>
+          <p class="hint">Non-PNG citizens must provide passport details. You will upload copies of your documents in the next step.</p>
+          <p class="error" id="id-error" hidden>Provide at least one form of identification.</p>
+
+          <h3 class="sub">Passport</h3>
+          <div class="grid">
+            <label>Passport number<input name="passport_number" data-id></label>
+            <label>Issuance date<input type="date" name="passport_issue_date"></label>
+            <label>Expiration date<input type="date" name="passport_expiry_date"></label>
+            <label>Place of issuance<input name="passport_place_of_issue"></label>
+            <label>Nationality<input name="passport_nationality" list="countries"></label>
+            <label>Issuing authority<input name="passport_issuing_authority"></label>
+          </div>
+
+          <h3 class="sub">National ID card</h3>
+          <div class="grid">
+            <label>National ID card number<input name="nid_number" data-id></label>
+            <label>Issuance date<input type="date" name="nid_issue_date"></label>
+            <label>Expiration date<input type="date" name="nid_expiry_date"></label>
+            <label>Place of issuance<input name="nid_place_of_issue"></label>
+          </div>
+
+          <h3 class="sub">Driver's licence</h3>
+          <div class="grid">
+            <label>Driver's licence number<input name="dl_number" data-id></label>
+            <label>Expiration date<input type="date" name="dl_expiry_date"></label>
+            <label>Place of issuance<input name="dl_place_of_issue"></label>
+            <label>Issuing authority<input name="dl_issuing_authority" placeholder="e.g. MVIL"></label>
+          </div>
+
+          <h3 class="sub">Birth certificate</h3>
+          <div class="grid">
+            <label>Birth certificate number<input name="bc_number" data-id></label>
+            <label>Issuance date<input type="date" name="bc_issue_date"></label>
+            <label>Place of issuance<input name="bc_place_of_issue"></label>
+            <label>Issuing authority<input name="bc_issuing_authority"></label>
+          </div>
+
+          <h3 class="sub">Other document</h3>
+          <div class="grid">
+            <label>Document type<input name="other_doc_type" placeholder="e.g. Employee ID, Student ID"></label>
+            <label>Document number<input name="other_doc_number" data-id></label>
+          </div>
+        </fieldset>
+
+        <!-- Residency & address -->
+        <fieldset class="card">
+          <legend>Residency and address</legend>
+          <fieldset class="inline">
+            <legend>Are you a resident of Papua New Guinea? <span class="req">*</span></legend>
+            <label><input type="radio" name="resident" value="Yes" required> Yes</label>
+            <label><input type="radio" name="resident" value="No"> No</label>
+          </fieldset>
+
+          <div data-when="resident=Yes">
+            <h3 class="sub">Home address</h3>
+            <div class="grid">
+              <label>Section no.<input name="home_section"></label>
+              <label>Lot no.<input name="home_lot"></label>
+              <label class="span-2">Street / suburb / district <span class="req">*</span><input name="home_street" required></label>
+              <label>City / town <span class="req">*</span><input name="home_city" required></label>
+              <label>Province<input name="home_province" list="provinces"></label>
+              <label>Country<input name="home_country" value="Papua New Guinea"></label>
+            </div>
+            <h3 class="sub">Mailing address</h3>
+            <div class="grid">
+              <label>P.O. Box<input name="mail_po_box"></label>
+              <label>City / post office<input name="mail_city"></label>
+              <label>Province<input name="mail_province" list="provinces"></label>
+              <label>Country<input name="mail_country" value="Papua New Guinea"></label>
+              <label class="span-2">Care of (C/-)<input name="mail_care_of"></label>
+            </div>
+          </div>
+
+          <div data-when="resident=No">
+            <h3 class="sub">Foreign address (non-residents)</h3>
+            <div class="grid">
+              <label class="span-2">Address<input name="foreign_address"></label>
+              <label>City / post office<input name="foreign_city"></label>
+              <label>Country <span class="req">*</span><input name="foreign_country" list="countries" required></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Bank -->
+        <fieldset class="card">
+          <legend>Bank information</legend>
+          <fieldset class="inline">
+            <legend>Do you hold a bank account? <span class="req">*</span></legend>
+            <label><input type="radio" name="has_bank_account" value="Yes" required> Yes</label>
+            <label><input type="radio" name="has_bank_account" value="No"> No</label>
+          </fieldset>
+          <div data-when="has_bank_account=Yes">
+            <p class="hint">If you hold more than one account, give your main account here and upload the others' details as a document in the next step.</p>
+            <div class="grid">
+              <label>Account name <span class="req">*</span><input name="bank_account_name" required></label>
+              <label>Account number <span class="req">*</span><input name="bank_account_number" required inputmode="numeric"></label>
+              <label>Bank <span class="req">*</span><input name="bank_name" list="banks" required></label>
+              <label>Branch / address<input name="bank_branch"></label>
+              <label>City / post office<input name="bank_city"></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Fiscal year -->
+        <fieldset class="card">
+          <legend>Fiscal year <small>(only if different from the calendar year)</small></legend>
+          <div class="grid">
+            <label>Start (DD/MM)<input name="fiscal_start" pattern="^(0[1-9]|[12]\d|3[01])/(0[1-9]|1[0-2])$" placeholder="01/07"></label>
+            <label>End (DD/MM)<input name="fiscal_end" pattern="^(0[1-9]|[12]\d|3[01])/(0[1-9]|1[0-2])$" placeholder="30/06"></label>
+          </div>
+        </fieldset>
+
+        <!-- Representative -->
+        <fieldset class="card">
+          <legend>Representative information</legend>
+          <fieldset class="inline">
+            <legend>Is someone representing you (e.g. a tax agent or relative)? <span class="req">*</span></legend>
+            <label><input type="radio" name="has_representative" value="No" required checked> No</label>
+            <label><input type="radio" name="has_representative" value="Yes"> Yes</label>
+          </fieldset>
+          <div data-when="has_representative=Yes">
+            <div class="grid">
+              <label>Representative name <span class="req">*</span><input name="rep_name" required></label>
+              <label>Representative type <span class="req">*</span>
+                <select name="rep_type" required>
+                  <option value="">Select…</option><option>Tax Agent</option><option>Lawyer/Solicitor</option><option>Relative</option><option>Other</option>
+                </select>
+              </label>
+              <label data-when="rep_type=Tax Agent">Tax agent number<input name="rep_tax_agent_number"></label>
+              <label>Reason
+                <select name="rep_reason">
+                  <option value="">Select…</option><option>Deceased</option><option>Insolvent</option><option>Legally Disabled</option><option>Other</option>
+                </select>
+              </label>
+              <label>Phone number<input type="tel" name="rep_phone"></label>
+              <label>E-mail address<input type="email" name="rep_email"></label>
+            </div>
+            <fieldset class="inline">
+              <legend>Send correspondence to the representative?</legend>
+              <label><input type="radio" name="rep_send_correspondence" value="Yes"> Yes</label>
+              <label><input type="radio" name="rep_send_correspondence" value="No" checked> No</label>
+            </fieldset>
+            <label class="block">Additional comments<textarea name="rep_comments" rows="3" maxlength="500"></textarea></label>
+          </div>
+        </fieldset>
+
+        <!-- Business / activity -->
+        <fieldset class="card">
+          <legend>Business / activity information</legend>
+          <fieldset class="inline wrap-opts">
+            <legend>Individual situation <span class="req">*</span> <small>(tick all that apply)</small></legend>
+            <label><input type="checkbox" name="individual_situation" value="Salary & Wage Earner"> Salary &amp; wage earner</label>
+            <label><input type="checkbox" name="individual_situation" value="Sole Trader"> Sole trader</label>
+            <label><input type="checkbox" name="individual_situation" value="Investment Income Earner"> Investment income earner</label>
+            <label><input type="checkbox" name="individual_situation" value="Other"> Other</label>
+          </fieldset>
+          <p class="error" id="situation-error" hidden>Tick at least one situation.</p>
+          <div class="grid">
+            <label>Main income-earning activity
+              <select name="main_activity">
+                <option value="">Select…</option><option>Salary & Wage Earner</option><option>Sole Trader</option>
+                <option>Investment Income Earner</option><option>Other</option>
+              </select>
+            </label>
+          </div>
+          <div data-when="individual_situation=Sole Trader">
+            <h3 class="sub">Sole trader</h3>
+            <div class="grid">
+              <label>Business name <span class="req">*</span><input name="business_name" required></label>
+              <label>Do you have any employees?
+                <select name="sole_trader_employees"><option value="">Select…</option><option>Yes</option><option>No</option></select>
+              </label>
+              <label class="span-2">Business address <small>(physical address, not a P.O. Box)</small><input name="business_address"></label>
+              <label>Start date of business activity<input type="date" name="business_start_date"></label>
+              <label class="check"><input type="checkbox" name="importer" value="Yes"> Importer</label>
+              <label class="check"><input type="checkbox" name="exporter" value="Yes"> Exporter</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Declaration -->
+        <fieldset class="card">
+          <legend>Declaration</legend>
+          <p class="declaration">I declare that the information that I have provided is true and correct in every detail and discloses a full and complete statement of the facts. I understand that the law imposes heavy penalties for false and misleading statements.</p>
+          <div class="grid">
+            <label>Full name of applicant <span class="req">*</span><input name="declaration_name" required></label>
+          </div>
+          <label class="check"><input type="checkbox" name="declaration_agreed" value="yes" required> I agree to the declaration above <span class="req">*</span></label>
+        </fieldset>
+
+        <p class="error" id="form-error" role="alert" hidden></p>
+        <div class="actions">
+          <button class="btn" type="button" data-go="type">← Back</button>
+          <button class="btn btn-primary" type="submit">Next →</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ STEP 2: documents ============ -->
+    <section class="step" id="step-documents" hidden>
+      <h1>Upload supporting documents</h1>
+      <div class="card">
+        <p>To prove your identity, upload <strong>one</strong> of the following:</p>
+        <ul class="poi">
+          <li id="poi-a">A <strong>Passport</strong>, <strong>National ID Card</strong> or <strong>Driver's Licence</strong> (List A); <em>or</em></li>
+          <li id="poi-b">a <strong>certified photograph</strong> + 2 List B + 3 List C documents; <em>or</em></li>
+          <li id="poi-c">a <strong>certified photograph</strong> + 1 List B + 5 List C documents.</li>
+        </ul>
+        <p class="hint">PDF, JPG or PNG, up to 5 MB each. A clear phone photo of the document is fine.</p>
+        <p class="hint" id="passport-note" hidden><strong>You are not a PNG citizen:</strong> a copy of your passport is required.</p>
+      </div>
+
+      <div id="doc-list"></div>
+      <button class="btn" type="button" id="add-doc">+ Add another document</button>
+
+      <p class="status-line" id="poi-status"></p>
+      <p class="error" id="doc-error" role="alert" hidden></p>
+      <div class="actions">
+        <button class="btn" type="button" data-go="form">← Back</button>
+        <button class="btn btn-primary" type="button" id="docs-next">Next →</button>
+      </div>
+    </section>
+
+    <!-- ============ STEP 3: selfie ============ -->
+    <section class="step" id="step-selfie" hidden>
+      <h1>Take a selfie</h1>
+      <div class="card selfie-card">
+        <p>We use your selfie to match you to your identification documents. Face the camera in good light,
+          remove sunglasses and hats, and keep your whole face inside the oval.</p>
+        <div class="camera">
+          <video id="video" autoplay playsinline muted hidden></video>
+          <img id="selfie-preview" alt="Your selfie" hidden>
+          <div class="oval" id="oval" hidden></div>
+          <div class="camera-empty" id="camera-empty">Camera is off</div>
+        </div>
+        <div class="actions center">
+          <button class="btn btn-primary" type="button" id="cam-start">Turn on camera</button>
+          <button class="btn btn-primary" type="button" id="cam-capture" hidden>Take photo</button>
+          <button class="btn" type="button" id="cam-retake" hidden>Retake</button>
+        </div>
+        <p class="hint center">No camera, or it won't start?
+          <label class="linklike">Take or choose a photo instead<input type="file" id="selfie-file" accept="image/jpeg,image/png" capture="user" hidden></label>
+        </p>
+        <canvas id="canvas" hidden></canvas>
+      </div>
+      <p class="error" id="selfie-error" role="alert" hidden></p>
+      <div class="actions">
+        <button class="btn" type="button" data-go="documents">← Back</button>
+        <button class="btn btn-primary" type="button" id="selfie-next" disabled>Next →</button>
+      </div>
+    </section>
+
+    <!-- ============ STEP 4: thank you ============ -->
+    <section class="step" id="step-done" hidden>
+      <div class="card narrow done">
+        <div class="tick" aria-hidden="true">✓</div>
+        <h1>Thank you<span id="done-name"></span></h1>
+        <p>Your TIN application has been received. <strong>This is the end of your application process.</strong></p>
+        <p class="ref">Your reference number<br><strong id="done-ref"></strong></p>
+        <p>Please keep this reference number. An IRC officer will review your application and documents.
+          We will contact you if we need more information.</p>
+        <div class="actions center"><button class="btn" type="button" id="print-btn">Print this page</button></div>
+      </div>
+    </section>
+
+    <!-- Submitting overlay -->
+    <div class="overlay" id="overlay" hidden><div class="spinner"></div><p>Submitting your application…</p></div>
+  </main>
+
+  <footer class="site-footer"><div class="wrap">Test version · Internal Revenue Commission · Your Partner in Nation Building</div></footer>
+
+  <datalist id="provinces">
+    <option>National Capital District</option><option>Central</option><option>Gulf</option><option>Western</option>
+    <option>Milne Bay</option><option>Northern (Oro)</option><option>Southern Highlands</option><option>Hela</option>
+    <option>Enga</option><option>Western Highlands</option><option>Jiwaka</option><option>Chimbu (Simbu)</option>
+    <option>Eastern Highlands</option><option>Morobe</option><option>Madang</option><option>East Sepik</option>
+    <option>West Sepik (Sandaun)</option><option>Manus</option><option>New Ireland</option><option>East New Britain</option>
+    <option>West New Britain</option><option>Autonomous Region of Bougainville</option>
+  </datalist>
+  <datalist id="countries">
+    <option>Papua New Guinea</option><option>Australia</option><option>New Zealand</option><option>Fiji</option>
+    <option>Solomon Islands</option><option>Vanuatu</option><option>Indonesia</option><option>Philippines</option>
+    <option>Malaysia</option><option>China</option><option>India</option><option>United Kingdom</option>
+    <option>United States</option><option>Japan</option><option>Korea, Republic of</option><option>Singapore</option>
+  </datalist>
+  <datalist id="banks">
+    <option>Bank South Pacific (BSP)</option><option>Kina Bank</option><option>ANZ PNG</option><option>Westpac PNG</option>
+    <option>TISA Bank</option><option>Women's Micro Bank</option><option>Nationwide Microbank</option>
+    <option>People's Micro Bank</option><option>Credit Corporation</option>
+  </datalist>
+</body>
+</html>

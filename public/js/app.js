@@ -1,0 +1,390 @@
+// TIN Registration – public wizard.
+// Flow: question (Individual / Enterprise) → TIN 2 form → documents → selfie → thank you.
+// Nothing is sent to the server until the taxpayer selects Next on the selfie step.
+
+import { POI, poiCategory, checkPoiRule } from './fields.js';
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+const MAX_BYTES = 5 * 1024 * 1024;
+const OK_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+const STEP_ORDER = ['form', 'documents', 'selfie', 'done'];
+
+const state = {
+  fields: null,          // TIN 2 answers
+  docs: [],              // { id, type, file }
+  selfie: null,          // { mime, data (base64) }
+  submitted: false,
+};
+
+// ---------------- navigation ----------------
+
+function showStep(name, push = true) {
+  $$('.step').forEach((s) => { s.hidden = s.id !== `step-${name}`; });
+  const stepper = $('#stepper');
+  const idx = STEP_ORDER.indexOf(name);
+  stepper.hidden = idx < 0;
+  $$('li', stepper).forEach((li, i) => {
+    li.classList.toggle('active', i === idx);
+    li.classList.toggle('complete', i < idx);
+  });
+  if (name !== 'selfie') stopCamera();
+  if (push) history.pushState({ step: name }, '', `#${name}`);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  const h = $(`#step-${name} h1`);
+  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+
+window.addEventListener('popstate', (e) => {
+  const step = e.state?.step || 'type';
+  if (state.submitted && step !== 'done') return showStep('done');
+  // Do not allow jumping forward past an unfinished step.
+  if (step === 'documents' && !state.fields) return showStep('form', false);
+  if (step === 'selfie' && !state.docs.length) return showStep('documents', false);
+  showStep(step, false);
+});
+
+document.addEventListener('click', (e) => {
+  const go = e.target.closest('[data-go]');
+  if (go) showStep(go.dataset.go);
+});
+
+window.addEventListener('beforeunload', (e) => {
+  if (state.fields && !state.submitted) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// ---------------- step 0: question ----------------
+
+$('#type-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const choice = $('input[name="taxpayer_type"]:checked')?.value;
+  $('#type-error').hidden = !!choice;
+  if (!choice) return;
+  showStep(choice === 'individual' ? 'form' : 'enterprise');
+});
+
+// ---------------- step 1: TIN 2 form ----------------
+
+const form = $('#tin2-form');
+form.elements.date_of_birth.max = new Date().toISOString().slice(0, 10);
+
+function fieldValue(name) {
+  const els = $$(`[name="${CSS.escape(name)}"]`, form);
+  if (!els.length) return [];
+  if (els[0].type === 'radio') return els.filter((x) => x.checked).map((x) => x.value);
+  if (els[0].type === 'checkbox') return els.filter((x) => x.checked).map((x) => x.value);
+  return [els[0].value];
+}
+
+// Show/hide blocks marked data-when="field=value". Hidden inputs are disabled,
+// so they are not required and are not submitted.
+function applyConditions() {
+  $$('[data-when]', form).forEach((el) => {
+    const [name, want] = el.dataset.when.split('=');
+    el.hidden = !fieldValue(name).includes(want);
+  });
+  $$('input, select, textarea', form).forEach((inp) => {
+    inp.disabled = !!inp.closest('[data-when][hidden]');
+  });
+  // Non-PNG citizens must give passport details.
+  const nat = form.elements.nationality.value.trim();
+  const pngCitizen = /^papua new guinea$|^png$/i.test(nat);
+  form.elements.passport_number.required = !pngCitizen && nat !== '';
+  form.elements.passport_number.closest('label').classList.toggle('is-required', form.elements.passport_number.required);
+}
+form.addEventListener('input', applyConditions);
+form.addEventListener('change', () => {
+  if ($$('[data-id]', form).some((i) => i.value.trim())) $('#id-error').hidden = true;
+  if (fieldValue('individual_situation').length) $('#situation-error').hidden = true;
+});
+form.addEventListener('change', applyConditions);
+applyConditions();
+
+// Pre-fill the declaration name from the applicant's name (until the user edits it).
+let declarationTouched = false;
+form.elements.declaration_name.addEventListener('input', () => { declarationTouched = true; });
+form.addEventListener('input', (e) => {
+  if (declarationTouched || !['first_name', 'middle_name', 'last_name'].includes(e.target.name)) return;
+  const f = form.elements;
+  form.elements.declaration_name.value = [f.first_name.value, f.middle_name.value, f.last_name.value]
+    .map((s) => s.trim()).filter(Boolean).join(' ');
+});
+
+function collectForm() {
+  const out = {};
+  for (const el of form.elements) {
+    if (!el.name || el.disabled) continue;
+    if (el.type === 'radio') { if (el.checked) out[el.name] = el.value; continue; }
+    if (el.type === 'checkbox') {
+      if (el.name === 'individual_situation') {
+        out[el.name] = out[el.name] || [];
+        if (el.checked) out[el.name].push(el.value);
+      } else out[el.name] = el.checked ? el.value : '';
+      continue;
+    }
+    out[el.name] = el.value.trim();
+  }
+  out.individual_situation = (out.individual_situation || []).join(' | ');
+  return out;
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  applyConditions();
+  form.classList.add('validated');
+  const errors = [];
+
+  const hasId = $$('[data-id]', form).some((i) => i.value.trim());
+  $('#id-error').hidden = hasId;
+  if (!hasId) errors.push('Provide at least one form of identification.');
+
+  const hasSituation = fieldValue('individual_situation').length > 0;
+  $('#situation-error').hidden = hasSituation;
+  if (!hasSituation) errors.push('Tick at least one individual situation.');
+
+  const valid = form.checkValidity();
+  const box = $('#form-error');
+  if (!valid || errors.length) {
+    box.textContent = 'Please fix the highlighted fields before continuing.';
+    box.hidden = false;
+    if (!valid) form.reportValidity();
+    else (hasId ? $('#situation-error') : $('#id-error')).scrollIntoView({ block: 'center' });
+    return;
+  }
+  box.hidden = true;
+  state.fields = collectForm();
+  prepareDocumentsStep();
+  showStep('documents');
+});
+
+// ---------------- step 2: documents ----------------
+
+let nextDocId = 1;
+
+function typeOptions(selected) {
+  const groups = [
+    ['List A – primary identification', POI.A],
+    ['List B', POI.B],
+    ['List C', POI.C],
+    ['Photograph', POI.PHOTO],
+    ['Other', POI.OTHER],
+  ];
+  return '<option value="">Choose document type…</option>' + groups.map(([label, list]) =>
+    `<optgroup label="${label}">${list.map((t) =>
+      `<option${t === selected ? ' selected' : ''}>${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</option>`).join('')}</optgroup>`).join('');
+}
+
+function addDocRow(type = '') {
+  state.docs.push({ id: nextDocId++, type, file: null });
+  renderDocs();
+}
+
+function fmtSize(b) { return b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`; }
+
+function renderDocs() {
+  const list = $('#doc-list');
+  list.innerHTML = '';
+  state.docs.forEach((d, i) => {
+    const row = document.createElement('div');
+    row.className = 'card doc-row';
+    row.innerHTML = `
+      <div class="doc-num">${i + 1}</div>
+      <label>Document type<select class="doc-type">${typeOptions(d.type)}</select></label>
+      <label class="file-pick">
+        <span class="btn btn-small">${d.file ? 'Change file' : 'Choose file'}</span>
+        <input type="file" class="doc-file" accept="application/pdf,image/jpeg,image/png">
+        <span class="file-name">${d.file ? `${escapeHtml(d.file.name)} · ${fmtSize(d.file.size)}` : 'No file chosen'}</span>
+      </label>
+      <button type="button" class="btn btn-small btn-ghost doc-remove" aria-label="Remove document ${i + 1}">Remove</button>`;
+    $('.doc-type', row).addEventListener('change', (e) => { d.type = e.target.value; updatePoiStatus(); });
+    $('.doc-file', row).addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const problem = fileProblem(f);
+      if (problem) { showDocError(problem); e.target.value = ''; return; }
+      $('#doc-error').hidden = true;
+      d.file = f;
+      renderDocs();
+    });
+    $('.doc-remove', row).addEventListener('click', () => {
+      state.docs = state.docs.filter((x) => x.id !== d.id);
+      if (!state.docs.length) addDocRow(); else renderDocs();
+    });
+    list.appendChild(row);
+  });
+  updatePoiStatus();
+}
+
+function escapeHtml(s) { return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function fileProblem(f) {
+  if (!OK_TYPES.includes(f.type)) return `"${f.name}" is not a PDF, JPG or PNG file.`;
+  if (f.size > MAX_BYTES) return `"${f.name}" is ${fmtSize(f.size)}. Each file must be 5 MB or less.`;
+  if (!f.size) return `"${f.name}" is empty.`;
+  return null;
+}
+
+function showDocError(msg) { const b = $('#doc-error'); b.textContent = msg; b.hidden = false; }
+
+function isPngCitizen() { return /^papua new guinea$|^png$/i.test(state.fields?.nationality || ''); }
+
+function updatePoiStatus() {
+  const types = state.docs.filter((d) => d.type && d.file).map((d) => d.type);
+  const n = { A: 0, B: 0, C: 0, PHOTO: 0 };
+  types.forEach((t) => { const c = poiCategory(t); if (c in n) n[c]++; });
+  const ok = !checkPoiRule(types);
+  const s = $('#poi-status');
+  s.className = 'status-line ' + (ok ? 'ok' : 'pending');
+  s.textContent = ok
+    ? '✓ Proof of identity requirement met.'
+    : `So far: ${n.A} List A, ${n.B} List B, ${n.C} List C, ${n.PHOTO} certified photograph.`;
+}
+
+function prepareDocumentsStep() {
+  $('#passport-note').hidden = isPngCitizen();
+  if (state.docs.length) return renderDocs();
+  // Suggest a first row based on the ID numbers the applicant entered.
+  const f = state.fields;
+  const guess = !isPngCitizen() || f.passport_number ? 'Passport'
+    : f.nid_number ? 'National ID Card'
+    : f.dl_number ? "Driver's Licence (with photograph)"
+    : f.bc_number ? 'Birth Certificate' : '';
+  addDocRow(guess);
+}
+
+$('#add-doc').addEventListener('click', () => addDocRow());
+
+$('#docs-next').addEventListener('click', () => {
+  const filled = state.docs.filter((d) => d.file || d.type);
+  if (!filled.some((d) => d.file)) return showDocError('Upload at least one supporting document.');
+  const missingType = filled.find((d) => d.file && !d.type);
+  if (missingType) return showDocError(`Choose a document type for "${missingType.file.name}".`);
+  const missingFile = filled.find((d) => d.type && !d.file);
+  if (missingFile) return showDocError(`Choose a file for "${missingFile.type}", or remove that row.`);
+  const types = filled.map((d) => d.type);
+  const poi = checkPoiRule(types);
+  if (poi) return showDocError(poi);
+  if (!isPngCitizen() && !types.includes('Passport')) return showDocError('As a non-PNG citizen you must upload a copy of your passport.');
+  state.docs = filled;
+  $('#doc-error').hidden = true;
+  showStep('selfie');
+});
+
+// ---------------- step 3: selfie ----------------
+
+let stream = null;
+const video = $('#video');
+const preview = $('#selfie-preview');
+
+function stopCamera() {
+  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+  video.hidden = true; $('#oval').hidden = true;
+  $('#cam-capture').hidden = true;
+  if (!state.selfie) { $('#cam-start').hidden = false; $('#camera-empty').hidden = false; }
+}
+
+function showSelfieError(msg) { const b = $('#selfie-error'); b.textContent = msg; b.hidden = !msg; }
+
+$('#cam-start').addEventListener('click', async () => {
+  showSelfieError('');
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return showSelfieError('This browser cannot open the camera. Use "Take or choose a photo instead".');
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+    video.srcObject = stream;
+    video.hidden = false; $('#oval').hidden = false;
+    preview.hidden = true; $('#camera-empty').hidden = true;
+    $('#cam-start').hidden = true; $('#cam-capture').hidden = false; $('#cam-retake').hidden = true;
+  } catch (err) {
+    showSelfieError(err.name === 'NotAllowedError'
+      ? 'Camera permission was refused. Allow camera access in your browser, or use "Take or choose a photo instead".'
+      : 'The camera could not be started. Use "Take or choose a photo instead".');
+  }
+});
+
+// Draw a source (video or image) to a canvas at most 1024px wide and keep it as JPEG.
+// Re-encoding also removes location data (EXIF) from phone photos.
+function keepImage(source, w, h) {
+  const scale = Math.min(1, 1024 / w);
+  const canvas = $('#canvas');
+  canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
+  canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+  const url = canvas.toDataURL('image/jpeg', 0.85);
+  state.selfie = { mime: 'image/jpeg', data: url.split(',')[1] };
+  preview.src = url; preview.hidden = false;
+  $('#camera-empty').hidden = true;
+  $('#cam-retake').hidden = false; $('#cam-start').hidden = true;
+  $('#selfie-next').disabled = false;
+  showSelfieError('');
+}
+
+$('#cam-capture').addEventListener('click', () => {
+  if (!video.videoWidth) return;
+  keepImage(video, video.videoWidth, video.videoHeight);
+  stopCamera();
+});
+
+$('#cam-retake').addEventListener('click', () => {
+  state.selfie = null; preview.hidden = true; $('#selfie-next').disabled = true;
+  $('#cam-retake').hidden = true;
+  $('#cam-start').click();
+});
+
+$('#selfie-file').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  if (!['image/jpeg', 'image/png'].includes(f.type)) return showSelfieError('The selfie must be a JPG or PNG photo.');
+  if (f.size > 15 * 1024 * 1024) return showSelfieError('That photo is too large.');
+  stopCamera();
+  const img = new Image();
+  img.onload = () => { keepImage(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(img.src); };
+  img.onerror = () => showSelfieError('That photo could not be opened.');
+  img.src = URL.createObjectURL(f);
+});
+
+function readBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1]);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(file);
+  });
+}
+
+$('#selfie-next').addEventListener('click', async () => {
+  if (!state.selfie) return showSelfieError('Take a selfie first.');
+  const btn = $('#selfie-next');
+  btn.disabled = true; $('#overlay').hidden = false; showSelfieError('');
+  try {
+    const documents = await Promise.all(state.docs.map(async (d) => ({
+      type: d.type, name: d.file.name, mime: d.file.type, data: await readBase64(d.file),
+    })));
+    const res = await fetch('api/applications/individual', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: state.fields, documents, selfie: state.selfie }),
+    });
+    const out = await res.json().catch(() => ({ ok: false, errors: ['The server returned an unexpected response.'] }));
+    if (!res.ok || !out.ok) throw new Error((out.errors || ['Submission failed.']).join(' '));
+    state.submitted = true;
+    $('#done-ref').textContent = out.reference;
+    $('#done-name').textContent = out.firstName ? `, ${out.firstName}` : '';
+    showStep('done');
+    history.replaceState({ step: 'done' }, '', '#done');
+  } catch (err) {
+    showSelfieError(`Your application was not submitted: ${err.message === 'Failed to fetch'
+      ? 'we could not reach the server. Check your internet connection and try again.' : err.message}`);
+    btn.disabled = false;
+  } finally {
+    $('#overlay').hidden = true;
+  }
+});
+
+$('#print-btn').addEventListener('click', () => window.print());
+
+// ---------------- start ----------------
+history.replaceState({ step: 'type' }, '', location.pathname);
+showStep('type', false);

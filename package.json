@@ -1,0 +1,11 @@
+{
+  "name": "tin-registration-portal",
+  "version": "0.1.0",
+  "description": "IRC online TIN registration (TIN 1 / TIN 2) – applications saved to CSV",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/server.js"
+  }
+}
