@@ -1,4 +1,6 @@
 # Publishes the public/ folder to GitHub Pages on every push to main.
+# To redeploy, push a commit or use "Run workflow"; avoid "Re-run jobs",
+# which leaves two github-pages artifacts on one run and the deploy fails.
 # The site runs in demo mode there (no server): applications are saved in the
 # visitor's browser and can be exported as CSV from officer.html.
 name: Deploy demo to GitHub Pages
