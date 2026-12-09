@@ -2,7 +2,7 @@
 // Flow: question (Individual / Enterprise) → TIN 2 form → documents → selfie → thank you.
 // Nothing is sent to the server until the taxpayer selects Next on the selfie step.
 
-import { POI, poiCategory, checkPoiRule, makeReference, storedDocName } from './fields.js';
+import { POI, poiCategory, checkPoiRule, makeReference, storedDocName, PNG_PROVINCES, OUTSIDE_PNG, provinceOfTown } from './fields.js';
 import { saveApplication, serverAvailable } from './demo-store.js';
 
 // Demo mode: no server (e.g. GitHub Pages). Applications are saved in this browser.
@@ -75,6 +75,22 @@ $('#type-form').addEventListener('submit', (e) => {
 // ---------------- step 1: TIN 2 form ----------------
 
 const form = $('#tin2-form');
+
+// Place of birth: towns grouped by province, plus "Other". Province of birth: the 22 provinces.
+(function fillBirthPlaceLists() {
+  const opt = (v, t = v) => `<option value="${v.replace(/"/g, '&quot;')}">${t}</option>`;
+  $('#place-of-birth').insertAdjacentHTML('beforeend',
+    Object.entries(PNG_PROVINCES).map(([prov, towns]) =>
+      `<optgroup label="${prov}">${[...towns].sort().map((t) => opt(t)).join('')}</optgroup>`).join('') +
+    `<optgroup label="Not listed">${opt('__other', 'Other – village, town not listed, or overseas')}</optgroup>`);
+  $('#province-of-birth').insertAdjacentHTML('beforeend',
+    Object.keys(PNG_PROVINCES).map((p) => opt(p)).join('') + opt(OUTSIDE_PNG));
+  // Picking a town fills in its province.
+  $('#place-of-birth').addEventListener('change', (e) => {
+    const prov = provinceOfTown(e.target.value);
+    if (prov) $('#province-of-birth').value = prov;
+  });
+})();
 form.elements.date_of_birth.max = new Date().toISOString().slice(0, 10);
 
 function fieldValue(name) {
@@ -134,6 +150,9 @@ function collectForm() {
     out[el.name] = el.value.trim();
   }
   out.individual_situation = (out.individual_situation || []).join(' | ');
+  // "Other" place of birth: store what the applicant typed in the place_of_birth column.
+  if (out.place_of_birth === '__other') out.place_of_birth = out.place_of_birth_other || '';
+  delete out.place_of_birth_other;
   return out;
 }
 

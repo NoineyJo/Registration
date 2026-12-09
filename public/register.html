@@ -102,8 +102,15 @@
               <label><input type="radio" name="dob_approximate" value="No" checked> No</label>
               <label><input type="radio" name="dob_approximate" value="Yes"> Yes</label>
             </fieldset>
-            <label>Place of birth <span class="req">*</span><input name="place_of_birth" required></label>
-            <label>Province / state of birth<input name="province_of_birth" list="provinces"></label>
+            <label>Place of birth <span class="req">*</span>
+              <select name="place_of_birth" id="place-of-birth" required><option value="">Select town / city…</option></select>
+            </label>
+            <label data-when="place_of_birth=__other">Place of birth (town, village or country) <span class="req">*</span>
+              <input name="place_of_birth_other" required>
+            </label>
+            <label>Province of birth <span class="req">*</span>
+              <select name="province_of_birth" id="province-of-birth" required><option value="">Select province…</option></select>
+            </label>
             <label>Nationality <span class="req">*</span><input name="nationality" list="countries" value="Papua New Guinea" required></label>
             <label>Occupation<input name="occupation" autocomplete="organization-title"></label>
             <label>Marital status <span class="req">*</span>

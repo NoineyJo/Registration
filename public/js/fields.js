@@ -123,3 +123,39 @@ export function storedDocName(index, type, ext) {
   const safe = type.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40);
   return `${String(index + 1).padStart(2, '0')}_${safe}.${ext}`;
 }
+
+// ---------- PNG provinces and main towns (place / province of birth) ----------
+
+// The 22 provincial-level divisions: 20 provinces, the National Capital District
+// and the Autonomous Region of Bougainville. Each lists its main towns.
+export const PNG_PROVINCES = {
+  'Autonomous Region of Bougainville': ['Arawa', 'Buin', 'Buka', 'Panguna'],
+  'Central': ['Bereina', 'Kupiano', 'Kwikila', 'Tapini'],
+  'Chimbu (Simbu)': ['Gembogl', 'Gumine', 'Kerowagi', 'Kundiawa'],
+  'East New Britain': ['Kokopo', 'Kerevat', 'Pomio', 'Rabaul'],
+  'East Sepik': ['Ambunti', 'Angoram', 'Maprik', 'Wewak'],
+  'Eastern Highlands': ['Goroka', 'Henganofi', 'Kainantu', 'Okapa'],
+  'Enga': ['Laiagam', 'Porgera', 'Wabag', 'Wapenamanda'],
+  'Gulf': ['Ihu', 'Kerema', 'Kikori', 'Malalaua'],
+  'Hela': ['Koroba', 'Komo', 'Margarima', 'Tari'],
+  'Jiwaka': ['Banz', 'Kudjip', 'Minj'],
+  'Madang': ['Bogia', 'Karkar', 'Madang', 'Ramu (Walium)', 'Saidor'],
+  'Manus': ['Lorengau', 'Lombrum', 'Momote'],
+  'Milne Bay': ['Alotau', 'Esa\'ala', 'Losuia', 'Samarai'],
+  'Morobe': ['Bulolo', 'Finschhafen', 'Kaiapit', 'Lae', 'Menyamya', 'Wau'],
+  'National Capital District': ['Port Moresby'],
+  'New Ireland': ['Kavieng', 'Lihir', 'Namatanai'],
+  'Northern (Oro)': ['Kokoda', 'Popondetta', 'Tufi'],
+  'Southern Highlands': ['Ialibu', 'Kagua', 'Mendi', 'Nipa'],
+  'West New Britain': ['Bialla', 'Hoskins', 'Kandrian', 'Kimbe'],
+  'West Sepik (Sandaun)': ['Aitape', 'Lumi', 'Telefomin', 'Vanimo'],
+  'Western': ['Balimo', 'Daru', 'Kiunga', 'Tabubil'],
+  'Western Highlands': ['Mount Hagen', 'Baiyer', 'Tambul-Nebilyer'],
+};
+
+export const OUTSIDE_PNG = 'Born outside Papua New Guinea';
+
+export function provinceOfTown(town) {
+  for (const [prov, towns] of Object.entries(PNG_PROVINCES)) if (towns.includes(town)) return prov;
+  return null;
+}

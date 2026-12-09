@@ -14,7 +14,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
   TIN2_FIELDS, TIN2_COLUMNS, POI, poiCategory, checkPoiRule,
-  csvLine, csvHeader, makeReference, storedDocName,
+  csvLine, csvHeader, makeReference, storedDocName, PNG_PROVINCES, OUTSIDE_PNG,
 } from '../public/js/fields.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -132,6 +132,10 @@ function validateTin2(input) {
   need('sex', 'Sex');
   need('date_of_birth', 'Date of birth');
   need('place_of_birth', 'Place of birth');
+  need('province_of_birth', 'Province of birth');
+  if (f.province_of_birth && !(f.province_of_birth in PNG_PROVINCES) && f.province_of_birth !== OUTSIDE_PNG) {
+    errors.push('Province of birth is not valid.');
+  }
   need('nationality', 'Nationality');
   need('marital_status', 'Marital status');
   need('phone1', 'Phone number 1');
