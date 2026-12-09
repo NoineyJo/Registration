@@ -42,26 +42,25 @@ npm start                 # or: node server/server.js
 
 Environment variables: `PORT` (default 3000), `HOST` (default 0.0.0.0), `DATA_DIR` (default ./data).
 
-## Test hosting on Render
+## Demo on GitHub Pages (free)
 
-`render.yaml` sets everything up:
-- **Region:** Singapore.
-- **Start command:** `npm start`.
-- **Health check:** `/api/health`.
-- **Storage:** a 1 GB persistent disk at `/var/data`, which is where the CSV file and uploads are written.
+GitHub Pages can show web pages but can't run the server, so the site switches to **demo mode** by itself:
+- **Where applications go:** each application is saved in the browser it was submitted from (IndexedDB), not on a server.
+- **Officer view:** `officer.html` lists those applications, shows each one with its documents and selfie, and downloads them as the same `tin2_individual.csv` file the server would write.
+- **Demo banner:** a banner on every page says it is a demo.
 
-1. Sign in at https://dashboard.render.com with your GitHub account.
-2. Go to **New → Blueprint**, pick **NoineyJo/Registration**, then select **Apply**.
-3. When it shows **Live**, open the `https://irc-tin-registration.onrender.com` address (or the one Render shows).
+Note that the data stays on that one device and browser. For a demo, submit the application and open the officer view on the same computer or phone.
 
-Every push to `main` redeploys the site automatically. To download the CSV, open the service's **Shell** tab and run `cat /var/data/tin2_individual.csv`, or use the disk's SCP access.
+**Setup (once):** in the repository, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+After that, every push to `main` publishes the `public/` folder through `.github/workflows/pages.yml` to
+**https://noineyjo.github.io/Registration/**
 
-Persistent disks only work on paid instances, so the Blueprint uses the **Starter** plan. If you switch to the free plan, delete the `disk:` block. The site will still work, but every application is lost when the service restarts or sleeps.
+**Later, with paid hosting:** run `npm start` on a Node.js server (an IRC server, Render, Azure, etc.). The site detects the server and saves applications to the CSV file on it, with no code changes needed.
 
 ## Hosting notes
 
 - **The camera needs HTTPS.** Browsers allow the camera only on `https://` sites and on `localhost`. Put the app behind HTTPS (IIS/nginx reverse proxy, or a host that provides HTTPS).
-- **GitHub Pages cannot run this app.** Pages serves static files only and cannot save a CSV. Use GitHub to hold the code, and run the server on:
+- **GitHub Pages runs the demo only** (see above). For real applications, run the server on:
   - an IRC server or VM (recommended for real taxpayer data), or
   - a Node host for testing, such as Render or Railway, with a **persistent disk** mounted as `DATA_DIR`. Without a persistent disk, the CSV is lost on every redeploy.
 - The server already checks:
@@ -78,6 +77,8 @@ Persistent disks only work on paid instances, so the Blueprint uses the **Starte
 server/server.js     web server + /api/applications/individual
 public/index.html    MyIRC registration page (entry link)
 public/register.html question → form → documents → selfie → thank you
+public/officer.html  officer view of demo applications + CSV download
+public/js/demo-store.js  browser storage used in demo mode
 public/js/app.js     wizard logic, validation, camera
 public/js/fields.js  TIN 2 field list + POI lists (shared by browser and server)
 public/css/styles.css

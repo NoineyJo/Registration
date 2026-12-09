@@ -93,3 +93,33 @@ export function checkPoiRule(types) {
     'or a certified photograph with 2 List B and 3 List C documents; ' +
     'or a certified photograph with 1 List B and 5 List C documents.';
 }
+
+// ---------- CSV helpers (used by the server and by the browser demo) ----------
+
+// Quote every cell. Stop spreadsheet formula injection (=, +, -, @) but leave
+// plain phone numbers such as +675 7123 4567 untouched.
+export function csvCell(v) {
+  let s = v == null ? '' : String(v);
+  s = s.replace(/\r\n|\r|\n/g, ' ');
+  if (/^[=+\-@\t]/.test(s) && !/^\+?[\d\s()-]+$/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
+export function csvLine(columns, row) {
+  return columns.map((c) => csvCell(row[c])).join(',') + '\r\n';
+}
+
+export function csvHeader(columns) {
+  return columns.map(csvCell).join(',') + '\r\n';
+}
+
+export function makeReference(prefix, randomHex) {
+  const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  return `${prefix}-${ymd}-${randomHex.toUpperCase()}`;
+}
+
+// Stored file name for the n-th document, e.g. 01_National_ID_Card.pdf
+export function storedDocName(index, type, ext) {
+  const safe = type.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40);
+  return `${String(index + 1).padStart(2, '0')}_${safe}.${ext}`;
+}

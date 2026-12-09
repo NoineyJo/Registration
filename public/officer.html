@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Officer view (demo) | TIN Registration</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/officer.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">IRC</span>
+        <span class="brand-text"><strong>Internal Revenue Commission</strong><small>TIN applications · Officer view</small></span>
+      </div>
+    </div>
+  </header>
+  <div class="demo-banner">
+    <div class="wrap"><strong>Demo version.</strong> This page shows the applications submitted from <em>this browser</em> only.
+      <a href="register.html">New application</a></div>
+  </div>
+
+  <main class="wrap page wide">
+    <div class="toolbar">
+      <h1>Submitted applications <span class="count" id="count"></span></h1>
+      <div class="toolbar-actions">
+        <button class="btn btn-primary" type="button" id="csv-btn">Download CSV</button>
+        <button class="btn btn-ghost" type="button" id="clear-btn">Clear demo data</button>
+      </div>
+    </div>
+
+    <p class="card" id="server-note" hidden>This site is running with its server, so applications are saved to
+      <code>data/tin2_individual.csv</code> on the server, not in the browser.</p>
+
+    <div class="card table-card">
+      <table class="apps">
+        <thead><tr><th>Reference</th><th>Submitted</th><th>Name</th><th>Date of birth</th><th>Identification</th><th>Docs</th><th>Status</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="empty" id="empty" hidden>No applications yet. <a href="register.html">Submit a test application</a>.</p>
+    </div>
+
+    <section class="card" id="detail" hidden>
+      <div class="toolbar">
+        <h2 id="detail-title"></h2>
+        <button class="btn btn-small" type="button" id="detail-close">Close</button>
+      </div>
+      <div class="detail-grid">
+        <div>
+          <h3 class="sub">Selfie</h3>
+          <img id="detail-selfie" class="selfie-thumb" alt="Applicant selfie">
+          <h3 class="sub">Documents</h3>
+          <ul id="detail-docs" class="doc-links"></ul>
+        </div>
+        <dl id="detail-fields" class="fields"></dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="wrap">Test version · Internal Revenue Commission · Your Partner in Nation Building</div></footer>
+</body>
+</html>

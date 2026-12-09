@@ -2,7 +2,15 @@
 // Flow: question (Individual / Enterprise) → TIN 2 form → documents → selfie → thank you.
 // Nothing is sent to the server until the taxpayer selects Next on the selfie step.
 
-import { POI, poiCategory, checkPoiRule } from './fields.js';
+import { POI, poiCategory, checkPoiRule, makeReference, storedDocName } from './fields.js';
+import { saveApplication, serverAvailable } from './demo-store.js';
+
+// Demo mode: no server (e.g. GitHub Pages). Applications are saved in this browser.
+let demoMode = false;
+const modeReady = serverAvailable().then((ok) => {
+  demoMode = !ok;
+  if (demoMode) $$('.demo-only').forEach((el) => { el.hidden = false; });
+});
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -359,16 +367,8 @@ $('#selfie-next').addEventListener('click', async () => {
   const btn = $('#selfie-next');
   btn.disabled = true; $('#overlay').hidden = false; showSelfieError('');
   try {
-    const documents = await Promise.all(state.docs.map(async (d) => ({
-      type: d.type, name: d.file.name, mime: d.file.type, data: await readBase64(d.file),
-    })));
-    const res = await fetch('api/applications/individual', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fields: state.fields, documents, selfie: state.selfie }),
-    });
-    const out = await res.json().catch(() => ({ ok: false, errors: ['The server returned an unexpected response.'] }));
-    if (!res.ok || !out.ok) throw new Error((out.errors || ['Submission failed.']).join(' '));
+    await modeReady;
+    const out = demoMode ? await submitDemo() : await submitToServer();
     state.submitted = true;
     $('#done-ref').textContent = out.reference;
     $('#done-name').textContent = out.firstName ? `, ${out.firstName}` : '';
@@ -382,6 +382,47 @@ $('#selfie-next').addEventListener('click', async () => {
     $('#overlay').hidden = true;
   }
 });
+
+async function submitToServer() {
+  const documents = await Promise.all(state.docs.map(async (d) => ({
+    type: d.type, name: d.file.name, mime: d.file.type, data: await readBase64(d.file),
+  })));
+  const res = await fetch('api/applications/individual', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: state.fields, documents, selfie: state.selfie }),
+  });
+  const out = await res.json().catch(() => ({ ok: false, errors: ['The server returned an unexpected response.'] }));
+  if (!res.ok || !out.ok) throw new Error((out.errors || ['Submission failed.']).join(' '));
+  return out;
+}
+
+// Same record the server would write, kept in this browser instead.
+async function submitDemo() {
+  const hex = [...crypto.getRandomValues(new Uint8Array(3))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const reference = makeReference('TIN2', hex);
+  const extOf = (mime) => ({ 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' }[mime] || 'bin');
+  const documents = state.docs.map((d, i) => ({
+    type: d.type, name: d.file.name, mime: d.file.type,
+    storedName: storedDocName(i, d.type, extOf(d.file.type)), blob: d.file,
+  }));
+  const selfieBytes = Uint8Array.from(atob(state.selfie.data), (c) => c.charCodeAt(0));
+  const row = {
+    reference,
+    submitted_at: new Date().toISOString(),
+    form_type: 'TIN2 - Individual',
+    status: 'Submitted',
+    ...state.fields,
+    document_count: documents.length,
+    documents: documents.map((d) => `${d.type}: ${d.storedName}`).join('; '),
+    selfie_file: 'selfie.jpg',
+    upload_folder: 'browser (demo mode)',
+    client_ip: '',
+    user_agent: navigator.userAgent.slice(0, 200),
+  };
+  await saveApplication({ reference, row, documents, selfie: new Blob([selfieBytes], { type: 'image/jpeg' }) });
+  return { ok: true, reference, firstName: state.fields.first_name };
+}
 
 $('#print-btn').addEventListener('click', () => window.print());
 

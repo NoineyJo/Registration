@@ -14,6 +14,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
   TIN2_FIELDS, TIN2_COLUMNS, POI, poiCategory, checkPoiRule,
+  csvLine, csvHeader, makeReference, storedDocName,
 } from '../public/js/fields.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -73,28 +74,10 @@ function decodeFile(f, label) {
   return { buf, ...kind };
 }
 
-// CSV cell: quote everything; stop spreadsheet formula injection (=, +, -, @),
-// but leave plain phone numbers such as +675 7123 4567 untouched.
-function csvCell(v) {
-  let s = v == null ? '' : String(v);
-  s = s.replace(/\r\n|\r|\n/g, ' ');
-  if (/^[=+\-@\t]/.test(s) && !/^\+?[\d\s()-]+$/.test(s)) s = "'" + s;
-  return '"' + s.replace(/"/g, '""') + '"';
-}
-
 function appendCsv(file, columns, row) {
-  const line = columns.map((c) => csvCell(row[c])).join(',') + '\r\n';
-  if (!fs.existsSync(file)) {
-    // UTF-8 BOM so Excel opens names with accents correctly.
-    fs.writeFileSync(file, '﻿' + columns.map(csvCell).join(',') + '\r\n');
-  }
-  fs.appendFileSync(file, line);
-}
-
-function makeReference(prefix) {
-  const d = new Date();
-  const ymd = d.toISOString().slice(0, 10).replace(/-/g, '');
-  return `${prefix}-${ymd}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+  // UTF-8 BOM so Excel opens names with accents correctly.
+  if (!fs.existsSync(file)) fs.writeFileSync(file, '\uFEFF' + csvHeader(columns));
+  fs.appendFileSync(file, csvLine(columns, row));
 }
 
 class UserError extends Error {}
@@ -216,13 +199,12 @@ async function handleTin2(req, res) {
   const selfie = decodeFile(body.selfie, 'Selfie');
   if (selfie.ext === 'pdf') throw new UserError('The selfie must be a photo.');
 
-  const reference = makeReference('TIN2');
+  const reference = makeReference('TIN2', crypto.randomBytes(3).toString('hex'));
   const folder = path.join(UPLOAD_DIR, reference);
   fs.mkdirSync(folder, { recursive: true });
 
   const stored = decoded.map((d, i) => {
-    const safeType = d.type.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40);
-    const name = `${String(i + 1).padStart(2, '0')}_${safeType}.${d.ext}`;
+    const name = storedDocName(i, d.type, d.ext);
     fs.writeFileSync(path.join(folder, name), d.buf);
     return `${d.type}: ${name}`;
   });
