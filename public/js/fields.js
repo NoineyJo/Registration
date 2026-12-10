@@ -113,8 +113,14 @@ export function csvHeader(columns) {
   return columns.map(csvCell).join(',') + '\r\n';
 }
 
+// Today's date in Papua New Guinea time (UTC+10, no daylight saving) as YYYY-MM-DD,
+// whatever time zone the browser or server is set to.
+export function pngDate(when = Date.now()) {
+  return new Date(when + 10 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
 export function makeReference(prefix, randomHex) {
-  const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const ymd = pngDate().replace(/-/g, '');
   return `${prefix}-${ymd}-${randomHex.toUpperCase()}`;
 }
 

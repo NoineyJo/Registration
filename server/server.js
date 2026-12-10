@@ -14,7 +14,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
   TIN2_FIELDS, TIN2_COLUMNS, POI, poiCategory, checkPoiRule,
-  csvLine, csvHeader, makeReference, storedDocName, PNG_PROVINCES, OUTSIDE_PNG,
+  csvLine, csvHeader, makeReference, storedDocName, pngDate, PNG_PROVINCES, OUTSIDE_PNG,
 } from '../public/js/fields.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -182,7 +182,7 @@ function validateTin2(input) {
   for (const d of DATE_FIELDS) {
     if (f[d] && (!ISO_DATE.test(f[d]) || isNaN(Date.parse(f[d])))) errors.push(`${d.replace(/_/g, ' ')} is not a valid date.`);
   }
-  if (f.date_of_birth && Date.parse(f.date_of_birth) > Date.now()) errors.push('Date of birth cannot be in the future.');
+  if (f.date_of_birth && f.date_of_birth > pngDate()) errors.push('Date of birth cannot be in the future.');
 
   return { fields: f, errors, pngCitizen };
 }

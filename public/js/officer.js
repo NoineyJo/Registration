@@ -1,7 +1,7 @@
 // Officer view for demo mode: lists applications saved in this browser,
 // shows each one with its documents and selfie, and exports the CSV.
 
-import { TIN2_FIELDS } from './fields.js';
+import { TIN2_FIELDS, pngDate } from './fields.js';
 import { listApplications, getApplication, clearApplications, exportCsv, exportRegisterCsv, siteMode } from './demo-store.js';
 import { CONFIG } from './config.js';
 import { REGISTER_LIST, registerViewUrl } from './register.js';
@@ -75,7 +75,7 @@ function download(text, name) {
 }
 $('#csv-btn').addEventListener('click', async () => download(await exportCsv(), 'tin2_individual.csv'));
 $('#register-csv-btn').addEventListener('click', async () => {
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = pngDate();
   download(await exportRegisterCsv(), `register_import_${stamp}.csv`);
 });
 

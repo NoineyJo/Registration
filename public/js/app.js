@@ -2,7 +2,7 @@
 // Flow: question (Individual / Enterprise) → TIN 2 form → documents → selfie → thank you.
 // Nothing is sent to the server until the taxpayer selects Next on the selfie step.
 
-import { POI, poiCategory, checkPoiRule, makeReference, storedDocName, PNG_PROVINCES, OUTSIDE_PNG, provinceOfTown, OCCUPATIONS } from './fields.js';
+import { POI, poiCategory, checkPoiRule, makeReference, storedDocName, PNG_PROVINCES, OUTSIDE_PNG, provinceOfTown, OCCUPATIONS, pngDate } from './fields.js';
 import { saveApplication, siteMode } from './demo-store.js';
 import { buildRegisterItem, registerViewUrl } from './register.js';
 import { CONFIG } from './config.js';
@@ -120,7 +120,7 @@ const form = $('#tin2-form');
   place.addEventListener('change', syncProvince);
   syncProvince();
 })();
-form.elements.date_of_birth.max = new Date().toISOString().slice(0, 10);
+form.elements.date_of_birth.max = pngDate();
 
 function fieldValue(name) {
   const els = $$(`[name="${CSS.escape(name)}"]`, form);
