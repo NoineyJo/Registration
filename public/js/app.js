@@ -499,7 +499,13 @@ async function submitToRegister() {
   }
   const out = await res.json().catch(() => ({}));
   if (!res.ok || out.ok === false) {
-    throw new Error(out.error || `the register did not accept it (error ${res.status}). Please try again.`);
+    // Our flow replies {error: "text"}; Power Automate itself replies {error: {code, message}}.
+    const e = out.error;
+    const detail = typeof e === 'string' ? e
+      : e && (e.message || e.code) ? `the register did not accept it (error ${res.status}: ${e.code ? `${e.code} – ` : ''}${e.message || ''}).`
+      : `the register did not accept it (error ${res.status}). Please try again.`;
+    console.error('Register flow replied', res.status, out);
+    throw new Error(detail);
   }
   return { ok: true, reference: out.reference || reference, firstName: state.fields.first_name };
 }
