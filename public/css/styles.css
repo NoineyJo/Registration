@@ -29,13 +29,13 @@ h3 { font-size: 1.05rem; margin: 0 0 6px; }
 small { color: var(--muted); font-weight: normal; }
 
 /* header / footer */
-.site-header { background: var(--brand); color: #fff; border-bottom: 4px solid var(--accent); }
-.header-inner { display: flex; align-items: center; min-height: 68px; }
+.site-header { background: #fff; color: var(--ink); border-bottom: 4px solid var(--accent); }
+.header-inner { display: flex; align-items: center; min-height: 76px; }
 .brand { display: flex; align-items: center; gap: 12px; }
-.brand-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-  background: var(--accent); color: var(--brand); font-weight: 800; font-size: .85rem; letter-spacing: .5px; }
+.brand-logo { width: 56px; height: 56px; display: block; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
-.brand-text small { color: #c9d1db; }
+.brand-text strong { font-size: 1.05rem; }
+.brand-text small { color: var(--muted); }
 .site-footer { background: var(--brand); color: #c9d1db; font-size: .85rem; padding: 16px 0; }
 
 /* cards */
