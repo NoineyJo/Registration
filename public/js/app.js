@@ -4,7 +4,7 @@
 
 import { POI, poiCategory, checkPoiRule, makeReference, storedDocName, PNG_PROVINCES, OUTSIDE_PNG, provinceOfTown, OCCUPATIONS } from './fields.js';
 import { saveApplication, siteMode } from './demo-store.js';
-import { buildRegisterItem } from './register.js';
+import { buildRegisterItem, registerViewUrl } from './register.js';
 import { CONFIG } from './config.js';
 
 // Where applications go: 'server' (CSV on the server), 'register' (SharePoint
@@ -434,6 +434,9 @@ $('#selfie-next').addEventListener('click', async () => {
       : mode === 'register' ? await submitToRegister() : await submitDemo();
     state.submitted = true;
     $('#done-ref').textContent = out.reference;
+    const regUrl = registerViewUrl(CONFIG.sharePointSiteUrl);
+    if (regUrl) $('#done-register-link').href = regUrl;
+    else $('.officer-next').hidden = true;
     $('#done-name').textContent = out.firstName ? `, ${out.firstName}` : '';
     showStep('done');
     history.replaceState({ step: 'done' }, '', '#done');

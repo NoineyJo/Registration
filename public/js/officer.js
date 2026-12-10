@@ -4,7 +4,7 @@
 import { TIN2_FIELDS } from './fields.js';
 import { listApplications, getApplication, clearApplications, exportCsv, exportRegisterCsv, siteMode } from './demo-store.js';
 import { CONFIG } from './config.js';
-import { REGISTER_LIST } from './register.js';
+import { REGISTER_LIST, registerViewUrl } from './register.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -107,5 +107,13 @@ if (CONFIG.sharePointSiteUrl) {
 siteMode().then((m) => {
   $('#server-note').hidden = m !== 'server';
   $('#register-note').hidden = !(m === 'register' && CONFIG.sharePointSiteUrl);
+  // Officers work in the SharePoint register now: send them straight there.
+  // Add ?stay to the address to see this page instead (e.g. for old demo data).
+  const target = registerViewUrl(CONFIG.sharePointSiteUrl);
+  if (m === 'register' && target && !new URLSearchParams(location.search).has('stay')) {
+    $('#redirect-note').hidden = false;
+    $('#redirect-link').href = target;
+    location.replace(target);
+  }
 });
 render();

@@ -160,7 +160,7 @@ setProperty(setProperty(setProperty(setProperty(removeProperty(removeProperty(re
 - On the **Secrets** tab, add a new secret named `REGISTER_FLOW_URL`, with the HTTP URL as its value.
 - On the **Variables** tab, add a new variable named `SHAREPOINT_SITE_URL`, with the site address as its value (for example `https://irc.sharepoint.com/sites/TINRegister`, with no trailing slash).
 
-Then go to **Actions → Deploy demo to GitHub Pages → Run workflow**. From then on, the portal sends applications to the register. Its banner changes to *Test version*, and `officer.html` links to the register.
+Then go to **Actions → Deploy demo to GitHub Pages → Run workflow**. From then on, the portal sends applications to the register. Its banner changes to *Test version*. The thank-you page shows IRC officers an **Open the register ↗** button, which opens the register in a new tab. Opening `officer.html` sends the browser straight to the register; add `?stay` to the address (`officer.html?stay`) to see the old demo page and its CSV download instead.
 
 > **Keep the URL private.** Anyone who has the flow URL can post to it, and the portal's JavaScript necessarily contains it. For the test phase, the flow checks the shape of each request and ignores any workflow column sent by a browser. If the URL leaks or gets spammed, regenerate it: open the trigger, choose **⋯ → Regenerate access key**, then update the secret. For production, put a small server or Azure Function with a CAPTCHA between the portal and the flow.
 

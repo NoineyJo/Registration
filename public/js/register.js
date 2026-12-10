@@ -7,6 +7,12 @@ import { TIN2_FIELDS } from './fields.js';
 export const REGISTER_LIST = 'TIN Applications Register';
 export const DOCUMENTS_LIBRARY = 'TINDocuments'; // URL name of "TIN Application Documents"
 
+// Address of a view of the register list, or '' when no SharePoint site is set.
+export function registerViewUrl(siteUrl, view = 'AllItems') {
+  if (!siteUrl) return '';
+  return `${siteUrl.replace(/\/+$/, '')}/Lists/TINRegister/${view}.aspx`;
+}
+
 // Workflow statuses, in order. Officers change these in SharePoint.
 export const STATUSES = [
   'Submitted', 'Under Review', 'Information Requested', 'Verified', 'Approved', 'TIN Issued', 'Rejected',

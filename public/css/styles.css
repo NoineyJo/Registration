@@ -201,3 +201,7 @@ fieldset.daymonth .pair { display: grid; grid-template-columns: 90px 1fr; gap: 8
 .register-card { border-left: 4px solid var(--accent, #b8862b); }
 .register-card h2 { margin-top: 0; }
 .actions-inline { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+
+/* thank-you page: officer shortcut to the register */
+.officer-next { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; }
+.officer-next p { margin: 0 0 10px; font-size: .95rem; }
