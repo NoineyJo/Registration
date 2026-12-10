@@ -4,6 +4,8 @@
 // Data never leaves the device. Clearing browser data deletes it.
 
 import { TIN2_COLUMNS, csvHeader, csvLine } from './fields.js';
+import { CONFIG } from './config.js';
+import { IMPORT_COLUMNS, importRow } from './register.js';
 
 const DB_NAME = 'irc-tin-demo';
 const STORE = 'applications';
@@ -49,6 +51,26 @@ export function clearApplications() {
 export async function exportCsv() {
   const apps = (await listApplications()).reverse(); // oldest first, like the server file
   return '﻿' + csvHeader(TIN2_COLUMNS) + apps.map((a) => csvLine(TIN2_COLUMNS, a.row)).join('');
+}
+
+// The CSV for the fallback import into the SharePoint register (no Power
+// Automate licence): headers are the list's display names, in the column order
+// of its "Import (paste here)" view.
+export async function exportRegisterCsv() {
+  const apps = (await listApplications()).reverse();
+  const cols = IMPORT_COLUMNS.map(([k]) => k);
+  return '\ufeff' + csvHeader(IMPORT_COLUMNS.map(([, label]) => label)) +
+    apps.map((a) => csvLine(cols, importRow(a.row))).join('');
+}
+
+// Where applications go:
+//   'server'   – the Node.js server is running (CSV file on the server)
+//   'register' – a Power Automate flow URL is configured (SharePoint register)
+//   'demo'     – neither: saved in this browser only
+export async function siteMode() {
+  if (await serverAvailable()) return 'server';
+  if (CONFIG.registerFlowUrl) return 'register';
+  return 'demo';
 }
 
 // Is the server available? If not, the site runs in demo mode.

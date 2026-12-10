@@ -31,6 +31,12 @@ data/
 - The `data/` folder is **never served** to the public and is excluded from git by `.gitignore`. Never commit it.
 - Set `DATA_DIR=/some/secure/path` to store the data outside the app folder.
 
+## SharePoint register (officer view and dashboard)
+
+Officers review applications in a SharePoint list, the **TIN Applications Register**. A Power Automate flow puts each portal application into it, and a second flow keeps a status history for workload reporting. To set it up, follow **[docs/SHAREPOINT-REGISTER.md](docs/SHAREPOINT-REGISTER.md)**. The lists themselves are created by `sharepoint/setup-register.js`.
+
+When the repository secret `REGISTER_FLOW_URL` and the variable `SHAREPOINT_SITE_URL` are set, the deploy workflow writes them into `public/js/config.js`. The site then sends applications to the register in place of the browser. The site picks its mode in this order: **server** (if `npm start` is running), **register** (if the flow URL is set), **demo**.
+
 ## Run it
 
 Needs **Node.js 20 or later**. There are no packages to install.
@@ -78,7 +84,11 @@ server/server.js     web server + /api/applications/individual
 public/index.html    MyIRC registration page (entry link)
 public/register.html question → form → documents → selfie → thank you
 public/officer.html  officer view of demo applications + CSV download
-public/js/demo-store.js  browser storage used in demo mode
+public/js/demo-store.js  browser storage used in demo mode; picks the site mode
+public/js/register.js    maps an application to a SharePoint register row
+public/js/config.js      register settings (written at deploy time)
+sharepoint/setup-register.js  creates the SharePoint lists, columns and views
+docs/SHAREPOINT-REGISTER.md   setup guide: lists, permissions, flows, dashboard
 public/js/app.js     wizard logic, validation, camera
 public/js/fields.js  TIN 2 field list + POI lists (shared by browser and server)
 public/css/styles.css

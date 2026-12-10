@@ -3,13 +3,16 @@
 // Nothing is sent to the server until the taxpayer selects Next on the selfie step.
 
 import { POI, poiCategory, checkPoiRule, makeReference, storedDocName, PNG_PROVINCES, OUTSIDE_PNG, provinceOfTown, OCCUPATIONS } from './fields.js';
-import { saveApplication, serverAvailable } from './demo-store.js';
+import { saveApplication, siteMode } from './demo-store.js';
+import { buildRegisterItem } from './register.js';
+import { CONFIG } from './config.js';
 
-// Demo mode: no server (e.g. GitHub Pages). Applications are saved in this browser.
-let demoMode = false;
-const modeReady = serverAvailable().then((ok) => {
-  demoMode = !ok;
-  if (demoMode) $$('.demo-only').forEach((el) => { el.hidden = false; });
+// Where applications go: 'server' (CSV on the server), 'register' (SharePoint
+// register through Power Automate) or 'demo' (this browser only).
+let mode = 'demo';
+const modeReady = siteMode().then((m) => {
+  mode = m;
+  $$(`.${m}-only`).forEach((el) => { el.hidden = false; });
 });
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -427,7 +430,8 @@ $('#selfie-next').addEventListener('click', async () => {
   btn.disabled = true; $('#overlay').hidden = false; showSelfieError('');
   try {
     await modeReady;
-    const out = demoMode ? await submitDemo() : await submitToServer();
+    const out = mode === 'server' ? await submitToServer()
+      : mode === 'register' ? await submitToRegister() : await submitDemo();
     state.submitted = true;
     $('#done-ref').textContent = out.reference;
     $('#done-name').textContent = out.firstName ? `, ${out.firstName}` : '';
@@ -456,11 +460,53 @@ async function submitToServer() {
   return out;
 }
 
+function newReference() {
+  const hex = [...crypto.getRandomValues(new Uint8Array(3))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return makeReference('TIN2', hex);
+}
+const extOf = (mime) => ({ 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' }[mime] || 'bin');
+
+// SharePoint register: one request to the Power Automate flow, which creates the
+// register row and saves the documents in a folder named after the reference.
+async function submitToRegister() {
+  const reference = newReference();
+  const documents = await Promise.all(state.docs.map(async (d, i) => ({
+    type: d.type, name: d.file.name, mime: d.file.type,
+    storedName: storedDocName(i, d.type, extOf(d.file.type)), data: await readBase64(d.file),
+  })));
+  const item = buildRegisterItem({ reference, fields: state.fields, documents, siteUrl: CONFIG.sharePointSiteUrl });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 180000);
+  let res;
+  try {
+    res = await fetch(CONFIG.registerFlowUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        reference,
+        item,
+        documents: documents.map(({ storedName, mime, data }) => ({ storedName, mime, data })),
+        selfie: { storedName: 'selfie.jpg', mime: state.selfie.mime, data: state.selfie.data },
+      }),
+      signal: ctrl.signal,
+    });
+  } catch (err) {
+    throw new Error(err.name === 'AbortError'
+      ? 'the register took too long to answer. Please try again in a few minutes.'
+      : 'we could not reach the IRC register. Check your internet connection and try again.');
+  } finally {
+    clearTimeout(timer);
+  }
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok || out.ok === false) {
+    throw new Error(out.error || `the register did not accept it (error ${res.status}). Please try again.`);
+  }
+  return { ok: true, reference: out.reference || reference, firstName: state.fields.first_name };
+}
+
 // Same record the server would write, kept in this browser instead.
 async function submitDemo() {
-  const hex = [...crypto.getRandomValues(new Uint8Array(3))].map((b) => b.toString(16).padStart(2, '0')).join('');
-  const reference = makeReference('TIN2', hex);
-  const extOf = (mime) => ({ 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' }[mime] || 'bin');
+  const reference = newReference();
   const documents = state.docs.map((d, i) => ({
     type: d.type, name: d.file.name, mime: d.file.type,
     storedName: storedDocName(i, d.type, extOf(d.file.type)), blob: d.file,

@@ -2,7 +2,9 @@
 // shows each one with its documents and selfie, and exports the CSV.
 
 import { TIN2_FIELDS } from './fields.js';
-import { listApplications, getApplication, clearApplications, exportCsv, serverAvailable } from './demo-store.js';
+import { listApplications, getApplication, clearApplications, exportCsv, exportRegisterCsv, siteMode } from './demo-store.js';
+import { CONFIG } from './config.js';
+import { REGISTER_LIST } from './register.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -64,12 +66,17 @@ document.addEventListener('click', (e) => {
 });
 $('#detail-close').addEventListener('click', () => { $('#detail').hidden = true; });
 
-$('#csv-btn').addEventListener('click', async () => {
-  const blob = new Blob([await exportCsv()], { type: 'text/csv;charset=utf-8' });
+function download(text, name) {
+  const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'tin2_individual.csv';
+  a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('#csv-btn').addEventListener('click', async () => download(await exportCsv(), 'tin2_individual.csv'));
+$('#register-csv-btn').addEventListener('click', async () => {
+  const stamp = new Date().toISOString().slice(0, 10);
+  download(await exportRegisterCsv(), `register_import_${stamp}.csv`);
 });
 
 // Two clicks to clear, so a slip of the mouse doesn't delete the demo data.
@@ -89,5 +96,16 @@ $('#clear-btn').addEventListener('click', async (e) => {
   render();
 });
 
-serverAvailable().then((ok) => { $('#server-note').hidden = !ok; });
+// Links to the SharePoint register, when the site has been set up for it.
+if (CONFIG.sharePointSiteUrl) {
+  const site = CONFIG.sharePointSiteUrl.replace(/\/+$/, '');
+  const list = `${site}/Lists/TINRegister`;
+  $('#register-link').href = `${list}/AllItems.aspx`;
+  $('#my-link').href = `${list}/MyApplications.aspx`;
+  $('#register-link').title = REGISTER_LIST;
+}
+siteMode().then((m) => {
+  $('#server-note').hidden = m !== 'server';
+  $('#register-note').hidden = !(m === 'register' && CONFIG.sharePointSiteUrl);
+});
 render();

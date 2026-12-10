@@ -27,9 +27,21 @@
       <h1>Submitted applications <span class="count" id="count"></span></h1>
       <div class="toolbar-actions">
         <button class="btn btn-primary" type="button" id="csv-btn">Download CSV</button>
+        <button class="btn" type="button" id="register-csv-btn" title="Columns in the order of the register's &quot;Import (paste here)&quot; view">Download for register import</button>
         <button class="btn btn-ghost" type="button" id="clear-btn">Clear demo data</button>
       </div>
     </div>
+
+    <section class="card register-card" id="register-note" hidden>
+      <h2>Applications now go to the SharePoint register</h2>
+      <p>New applications from the portal are saved in the <strong>TIN Applications Register</strong> list, with their
+        documents in <strong>TIN Application Documents</strong>. Review, assign and update them there.</p>
+      <p class="actions-inline">
+        <a class="btn btn-primary" id="register-link" target="_blank" rel="noopener">Open the register</a>
+        <a class="btn" id="my-link" target="_blank" rel="noopener">My applications</a>
+      </p>
+      <p class="hint">The list below shows only applications saved in this browser while the site was in demo mode.</p>
+    </section>
 
     <p class="card" id="server-note" hidden>This site is running with its server, so applications are saved to
       <code>data/tin2_individual.csv</code> on the server, not in the browser.</p>

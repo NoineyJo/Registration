@@ -196,3 +196,8 @@ select.locked { background: #eceef1; color: #4a525d; border-color: #d4d9df; curs
 /* day + month pickers */
 fieldset.daymonth > legend { font-size: .92rem; font-weight: 600; margin-bottom: 4px; padding: 0; }
 fieldset.daymonth .pair { display: grid; grid-template-columns: 90px 1fr; gap: 8px; }
+
+/* Officer page: link to the SharePoint register */
+.register-card { border-left: 4px solid var(--accent, #b8862b); }
+.register-card h2 { margin-top: 0; }
+.actions-inline { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
