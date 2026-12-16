@@ -4,6 +4,7 @@
 // Data never leaves the device. Clearing browser data deletes it.
 
 import { TIN2_COLUMNS, csvHeader, csvLine } from './fields.js';
+import { TIN1_COLUMNS, TIN1_FORM_TYPE } from './fields-tin1.js';
 import { CONFIG } from './config.js';
 import { IMPORT_COLUMNS, importRow } from './register.js';
 
@@ -48,9 +49,13 @@ export function clearApplications() {
   return tx('readwrite', (s) => { s.clear(); });
 }
 
-export async function exportCsv() {
-  const apps = (await listApplications()).reverse(); // oldest first, like the server file
-  return '﻿' + csvHeader(TIN2_COLUMNS) + apps.map((a) => csvLine(TIN2_COLUMNS, a.row)).join('');
+// form: 'TIN2' (individuals) or 'TIN1' (enterprises): one CSV each, like the server.
+export async function exportCsv(form = 'TIN2') {
+  const tin1 = form === 'TIN1';
+  const cols = tin1 ? TIN1_COLUMNS : TIN2_COLUMNS;
+  const apps = (await listApplications()).reverse() // oldest first, like the server file
+    .filter((a) => (a.row.form_type === TIN1_FORM_TYPE) === tin1);
+  return '﻿' + csvHeader(cols) + apps.map((a) => csvLine(cols, a.row)).join('');
 }
 
 // The CSV for the fallback import into the SharePoint register (no Power

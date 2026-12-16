@@ -1,7 +1,7 @@
 # IRC Online TIN Registration (TIN 1 / TIN 2)
 
 Public web form for applying for a Taxpayer Identification Number (TIN).
-Phase 1 covers the **Individual (TIN 2)** application. Enterprise (TIN 1) comes next.
+It covers the **Individual (TIN 2)** application and, since 17 Dec 2026, the **Enterprise / Non-Individual (TIN 1)** application.
 
 ## Taxpayer journey (individual)
 
@@ -16,11 +16,22 @@ Phase 1 covers the **Individual (TIN 2)** application. Enterprise (TIN 1) comes 
 
 Nothing is sent to the server until step 5, so a half-finished form leaves no partial records.
 
+## Enterprise journey (TIN 1)
+
+1. On the question page, **B) Enterprise** opens `enterprise.html`.
+2. **TIN 1 form**: every section of the paper TIN 1 form: reason (with the existing TIN for changes, closures and re-prints), enterprise information and type (the 12 on the form plus Savings & Loan Society, Trust and Unit Trust from the Taxpayer Guide), main and second contacts, tax agent, IPA extract and certificate, head office, activities, investment licence, bank, resident shareholders / partners / trustees (with shares, % and TIN), directors, the authorised person and their ID, and the declaration.
+   Rules from the Taxpayer Guide: the main contact and the authorised person must be the Public Officer, a Director, the General Manager, a Trustee (trusts only) or a Partner (partnerships only); the authorised person must be a PNG citizen; companies list at least one director; partnerships and trusts list at least one partner / trustee; % ownership cannot pass 100%.
+3. **Documents**: a live checklist built from the Guide's table *POI requirements for non-individuals* (e.g. a Company needs a Certificate of Incorporation, a Partnership its Partnership Agreement, a Trust its Trust Deed), plus the authorised person's proof of identity (same List A / B / C rule as individuals), plus a director's or owner's ID when the signer is not one.
+4. **Selfie** of the authorised person, then **Thank you** with a reference such as `TIN1-20261217-74F183`.
+
+The rules live in `public/js/fields-tin1.js` and run in both the browser and the server (`POST /api/applications/enterprise`).
+
 ## Where the data goes
 
 ```
 data/
-  tin2_individual.csv               one row per application (opens in Excel)
+  tin2_individual.csv               one row per individual application (opens in Excel)
+  tin1_non_individual.csv           one row per enterprise application
   uploads/<reference>/
       01_National_ID_Card.pdf       supporting documents, named by type
       02_Payslip_from_Employer.png

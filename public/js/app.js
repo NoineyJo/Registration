@@ -1,5 +1,6 @@
 // TIN Registration – public wizard.
 // Flow: question (Individual / Enterprise) → TIN 2 form → documents → selfie → thank you.
+// Enterprise opens enterprise.html (Form TIN 1, js/enterprise.js).
 // Nothing is sent to the server until the taxpayer selects Next on the selfie step.
 
 import { POI, poiCategory, checkPoiRule, makeReference, storedDocName, PNG_PROVINCES, OUTSIDE_PNG, provinceOfTown, OCCUPATIONS, pngDate } from './fields.js';
@@ -72,7 +73,8 @@ $('#type-form').addEventListener('submit', (e) => {
   const choice = $('input[name="taxpayer_type"]:checked')?.value;
   $('#type-error').hidden = !!choice;
   if (!choice) return;
-  showStep(choice === 'individual' ? 'form' : 'enterprise');
+  if (choice === 'enterprise') { location.href = 'enterprise.html'; return; }
+  showStep('form');
 });
 
 // ---------------- step 1: TIN 2 form ----------------

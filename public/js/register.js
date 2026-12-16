@@ -3,6 +3,7 @@
 // names, created by sharepoint/setup-register.js. Keep the two in step.
 
 import { TIN2_FIELDS } from './fields.js';
+import { TIN1_FIELDS, TIN1_FORM_TYPE } from './fields-tin1.js';
 
 export const REGISTER_LIST = 'TIN Applications Register';
 export const DOCUMENTS_LIBRARY = 'TINDocuments'; // URL name of "TIN Application Documents"
@@ -53,13 +54,56 @@ export function fieldLabel(name) {
   return [head, ...rest].join(' ');
 }
 
+// TIN 1 (enterprise) labels and sections.
+const TIN1_LABELS = {
+  reason: 'Reason for application', existing_tin: 'Existing TIN', modification_details: 'Type of modification',
+  main_enterprise: 'Main enterprise', registered_name: 'Registered name', trading_name: 'Trading name',
+  enterprise_type: 'Enterprise type', business_reg_date: 'Business registration date',
+  activity_start_date: 'Business activity start date', close_date: 'Close date',
+  has_tax_agent: 'Uses a tax agent', agent_name: 'Tax agent', agent_number: 'Tax agent number',
+  agent_contact_name: 'Tax agent contact', agent_email: 'Tax agent e-mail', agent_phone: 'Tax agent phone',
+  agent_tax_types: 'Agent used for', agent_tax_types_other: 'Agent used for (other)',
+  extract_number: 'Company extract number', cert_number: 'Certificate number',
+  ho_section: 'Head office section', ho_lot: 'Head office lot', ho_street: 'Head office street / suburb',
+  ho_po_box: 'Head office P.O. Box', ho_city: 'Head office city', ho_province: 'Head office province',
+  ho_country: 'Head office country', ho_care_of: 'Head office care of',
+  main_activity: 'Main activity', other_activity_1: 'Other activity', other_activity_2: 'Other activity',
+  number_of_employees: 'Number of employees', has_investment_licence: 'Holds an investment licence',
+  public_company: 'Publicly traded company', shareholder_count: 'Shareholders / partners / trustees listed',
+  shareholders: 'Shareholders / partners / trustees (surname or trading name | given or registered name | shares | % | TIN)',
+  director_count: 'Directors listed', directors: 'Directors (surname | given names | TIN | resident)',
+  auth_name: 'Authorised person', auth_role: 'Authorised person role', auth_png_citizen: 'Authorised person is a PNG citizen',
+  declaration_agreed: 'Declaration agreed',
+};
+const TIN1_SECTIONS = {
+  reason: 'REASON', main_enterprise: 'ENTERPRISE', main_contact_name: 'CONTACTS', has_tax_agent: 'TAX AGENT',
+  extract_number: 'ENTERPRISE IDENTIFICATION', ho_section: 'HEAD OFFICE', main_activity: 'ACTIVITIES',
+  has_investment_licence: 'INVESTMENT LICENCE', has_bank_account: 'BANK', public_company: 'SHAREHOLDERS / PARTNERS / TRUSTEES',
+  director_count: 'DIRECTORS', auth_name: 'AUTHORISED PERSON', declaration_agreed: 'DECLARATION',
+};
+export function tin1FieldLabel(name) {
+  if (TIN1_LABELS[name]) return TIN1_LABELS[name];
+  const s = name.replace(/^auth_/, 'Authorised person ').replace(/^ho_/, 'Head office ')
+    .replace(/^extract_/, 'Company extract ').replace(/^cert_/, 'Certificate ').replace(/^licence_/, 'Licence ')
+    .replace(/^bank_/, 'Bank ').replace(/^main_contact_/, 'Main contact ').replace(/^second_contact_/, 'Second contact ')
+    .replace(/_/g, ' ').replace(/\bnid\b/, 'National ID').replace(/\bdl\b/, "driver's licence").replace(/\bbc\b/, 'birth certificate')
+    .replace(/(\D)(\d)$/, '$1 $2');
+  return s[0].toUpperCase() + s.slice(1);
+}
+
 // Every answer as "Label: value" lines, grouped by form section.
-export function applicationSummary(fields) {
+export function applicationSummary(fields, form = 'TIN2') {
+  const tin1 = form === 'TIN1';
+  const list = tin1 ? TIN1_FIELDS : TIN2_FIELDS;
+  const breaks = tin1 ? TIN1_SECTIONS : SECTION_BREAKS;
+  const label = tin1 ? tin1FieldLabel : fieldLabel;
   const sections = [];
-  for (const f of TIN2_FIELDS) {
-    if (SECTION_BREAKS[f] || !sections.length) sections.push({ title: SECTION_BREAKS[f] || 'OTHER', lines: [] });
+  for (const f of list) {
+    if (breaks[f] || !sections.length) sections.push({ title: breaks[f] || 'OTHER', lines: [] });
     const v = fields[f];
-    if (v !== undefined && v !== null && String(v).trim() !== '') sections.at(-1).lines.push(`${fieldLabel(f)}: ${v}`);
+    if (v !== undefined && v !== null && String(v).trim() !== '') {
+      sections.at(-1).lines.push(String(v).includes('\n') ? `${label(f)}:\n${v}` : `${label(f)}: ${v}`);
+    }
   }
   return sections.filter((s) => s.lines.length) // empty sections are left out
     .map((s) => [`== ${s.title} ==`, ...s.lines].join('\n')).join('\n\n');
@@ -108,6 +152,34 @@ export function buildRegisterItem({ reference, fields: f, documents, siteUrl }) 
   };
 }
 
+// One register row for an enterprise (TIN 1). Only columns that already exist
+// in the register are used, so the list needs no change:
+//   Applicant name = registered name, Business name = trading name,
+//   Individual situation = "Enterprise: <type>", Occupation = main activity,
+//   Phone / E-mail = main contact, Home city / province = head office.
+// Every answer is in "Application details".
+export function buildRegisterItemTin1({ reference, fields: f, documents, siteUrl }) {
+  const folderUrl = siteUrl ? `${siteUrl.replace(/\/+$/, '')}/${DOCUMENTS_LIBRARY}/${reference}` : '';
+  return {
+    Title: reference,
+    TinType: TIN1_FORM_TYPE,
+    Channel: 'Web portal',
+    ApplicationReason: text(f.reason),
+    ApplicantName: text(f.registered_name),
+    BusinessName: text(f.trading_name || f.registered_name),
+    HomeProvince: text(f.ho_province),
+    HomeCity: text(f.ho_city),
+    Phone: text(f.main_contact_phone1),
+    Email: text(f.main_contact_email),
+    IndividualSituation: text(`Enterprise: ${f.enterprise_type}`),
+    Occupation: text(f.main_activity),
+    DocumentCount: documents.length,
+    DocumentList: documents.map((d) => `${d.type}: ${d.storedName}`).join('\n'),
+    ...(folderUrl ? { DocumentsFolder: { Description: 'Open documents', Url: folderUrl } } : {}),
+    ApplicationDetails: applicationSummary(f, 'TIN1').slice(0, 60000),
+  };
+}
+
 // Columns of the fallback "Register import" CSV, in the order of the list's
 // "Import (paste here)" view, so rows can be pasted in grid view.
 export const IMPORT_COLUMNS = [
@@ -123,7 +195,9 @@ export const IMPORT_COLUMNS = [
 
 // One CSV row for the fallback import: dates as YYYY-MM-DD.
 export function importRow(row) {
-  const item = buildRegisterItem({ reference: row.reference, fields: row, documents: [] });
+  const item = row.form_type === TIN1_FORM_TYPE
+    ? buildRegisterItemTin1({ reference: row.reference, fields: row, documents: [] })
+    : buildRegisterItem({ reference: row.reference, fields: row, documents: [] });
   item.DateReceived = row.submitted_at;
   item.DocumentCount = row.document_count;
   const out = {};

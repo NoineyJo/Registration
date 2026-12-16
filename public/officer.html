@@ -26,7 +26,8 @@
     <div class="toolbar">
       <h1>Submitted applications <span class="count" id="count"></span></h1>
       <div class="toolbar-actions">
-        <button class="btn btn-primary" type="button" id="csv-btn">Download CSV</button>
+        <button class="btn btn-primary" type="button" id="csv-btn">Individuals CSV (TIN 2)</button>
+        <button class="btn btn-primary" type="button" id="csv1-btn">Enterprises CSV (TIN 1)</button>
         <button class="btn" type="button" id="register-csv-btn" title="Columns in the order of the register's &quot;Import (paste here)&quot; view">Download for register import</button>
         <button class="btn btn-ghost" type="button" id="clear-btn">Clear demo data</button>
       </div>
@@ -49,11 +50,11 @@
     </section>
 
     <p class="card" id="server-note" hidden>This site is running with its server, so applications are saved to
-      <code>data/tin2_individual.csv</code> on the server, not in the browser.</p>
+      <code>data/tin2_individual.csv</code> and <code>data/tin1_non_individual.csv</code> on the server, not in the browser.</p>
 
     <div class="card table-card">
       <table class="apps">
-        <thead><tr><th>Reference</th><th>Submitted</th><th>Name</th><th>Date of birth</th><th>Identification</th><th>Docs</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>Reference</th><th>Submitted</th><th>Form</th><th>Name</th><th>Date of birth / type</th><th>Identification</th><th>Docs</th><th>Status</th><th></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
       <p class="empty" id="empty" hidden>No applications yet. <a href="register.html">Submit a test application</a>.</p>
@@ -66,8 +67,8 @@
       </div>
       <div class="detail-grid">
         <div>
-          <h3 class="sub">Selfie</h3>
-          <img id="detail-selfie" class="selfie-thumb" alt="Applicant selfie">
+          <h3 class="sub" id="detail-selfie-label">Selfie</h3>
+          <img id="detail-selfie" class="selfie-thumb" alt="Selfie">
           <h3 class="sub">Documents</h3>
           <ul id="detail-docs" class="doc-links"></ul>
         </div>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TIN Registration – Enterprise | MyIRC</title>
+  <link rel="icon" type="image/png" href="img/irc-logo.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/enterprise.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <img class="brand-logo" src="img/irc-logo.png" alt="IRC logo" width="56" height="56">
+        <span class="brand-text"><strong>Internal Revenue Commission</strong><small>TIN Registration · Enterprise</small></span>
+      </div>
+    </div>
+  </header>
+  <div class="demo-banner demo-only" hidden>
+    <div class="wrap"><strong>Demo version.</strong> Applications are saved only in this browser, not sent to IRC.
+      <a href="officer.html">Officer view (demo)</a></div>
+  </div>
+  <div class="demo-banner register-only" hidden>
+    <div class="wrap"><strong>Test version.</strong> Applications go to the IRC test register for officers to review. Please use test details only.</div>
+  </div>
+
+  <main class="wrap page">
+    <ol class="stepper" id="stepper">
+      <li data-step="form">Enterprise details</li>
+      <li data-step="documents">Documents</li>
+      <li data-step="selfie">Selfie</li>
+      <li data-step="done">Finished</li>
+    </ol>
+
+    <!-- ============ STEP 1: TIN 1 form ============ -->
+    <section class="step" id="step-form">
+      <h1>TIN application – Enterprise <span class="tag">Form TIN 1</span></h1>
+      <p class="lead">For companies, partnerships, trusts, associations and other organisations. Fields marked
+        <span class="req">*</span> are required. This form must be completed by an <strong>authorised person</strong>:
+        the Public Officer, a Director, the General Manager, a Trustee or a Partner. Tax agents may not apply on the enterprise's behalf.</p>
+
+      <form id="tin1-form" novalidate>
+        <!-- Reason -->
+        <fieldset class="card">
+          <legend>Reason for completing this form</legend>
+          <div class="radio-grid" id="reason-list"></div>
+          <div data-when="reason!=Register an enterprise as a taxpayer">
+            <div class="grid">
+              <label>Enterprise's existing TIN <span class="req">*</span><input name="existing_tin" required inputmode="numeric" pattern="\d{9}" maxlength="9" placeholder="9 digits"></label>
+            </div>
+            <label class="block" data-when="reason=Change contact or other registration details for an enterprise">Type of modification <span class="req">*</span>
+              <small>For example: change of ownership, new address, open or close a tax account. Update the sections below that change.</small>
+              <textarea name="modification_details" rows="2" maxlength="1000" required></textarea>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Enterprise information -->
+        <fieldset class="card">
+          <legend>Enterprise information</legend>
+          <fieldset class="inline">
+            <legend>Main enterprise? <span class="req">*</span> <small>Tick Yes if you only have one enterprise, or this is the owner of a group. Tick No if it is a subsidiary.</small></legend>
+            <label><input type="radio" name="main_enterprise" value="Yes" required> Yes</label>
+            <label><input type="radio" name="main_enterprise" value="No"> No</label>
+          </fieldset>
+          <div class="grid">
+            <label class="span-2">Registered name <span class="req">*</span><small>The legal name, as registered with the IPA</small><input name="registered_name" required autocomplete="organization"></label>
+            <label class="span-2">Trading name<small>If different. If you use several, give the main one.</small><input name="trading_name"></label>
+            <label class="span-2">Enterprise type <span class="req">*</span>
+              <select name="enterprise_type" id="enterprise-type" required><option value="">Select…</option></select>
+              <small id="type-help"></small>
+            </label>
+            <label>Business registration date<small>Date registered with the IPA</small><input type="date" name="business_reg_date"></label>
+            <label>Business activity start date <span class="req">*</span><small>Date operations started</small><input type="date" name="activity_start_date" required></label>
+            <label data-when="reason=Close an enterprise taxpayer file (e.g. winding up)">Close date <span class="req">*</span><small>Date the enterprise ceased operations</small><input type="date" name="close_date" required></label>
+          </div>
+        </fieldset>
+
+        <!-- Contact information -->
+        <fieldset class="card">
+          <legend>Contact information</legend>
+          <h3 class="sub">Main contact <small>(the person responsible for tax affairs – not a tax agent)</small></h3>
+          <div class="grid">
+            <label>Main contact name <span class="req">*</span><input name="main_contact_name" required autocomplete="name"></label>
+            <label>Main contact title <span class="req">*</span>
+              <select name="main_contact_title" required data-roles><option value="">Select…</option></select>
+            </label>
+            <label>E-mail address <span class="req">*</span><input type="email" name="main_contact_email" required autocomplete="email"></label>
+            <label>Phone number 1 <span class="req">*</span><input type="tel" name="main_contact_phone1" required autocomplete="tel" placeholder="+675 7xxx xxxx"></label>
+            <label>Phone number 2<input type="tel" name="main_contact_phone2"></label>
+            <label>Fax number<input type="tel" name="main_contact_fax"></label>
+          </div>
+          <h3 class="sub">Second contact <small>(optional)</small></h3>
+          <div class="grid">
+            <label>Second contact name<input name="second_contact_name"></label>
+            <label>E-mail address<input type="email" name="second_contact_email"></label>
+            <label>Contact title
+              <select name="second_contact_title" data-titles><option value="">Select…</option></select>
+            </label>
+            <label data-when="second_contact_title=Other">Title (please specify) <span class="req">*</span><input name="second_contact_title_other" required></label>
+            <label>Phone number 1<input type="tel" name="second_contact_phone1"></label>
+            <label>Phone number 2<input type="tel" name="second_contact_phone2"></label>
+            <label>Fax number<input type="tel" name="second_contact_fax"></label>
+          </div>
+        </fieldset>
+
+        <!-- Tax agent -->
+        <fieldset class="card">
+          <legend>Tax agent details</legend>
+          <fieldset class="inline">
+            <legend>Does the enterprise use a tax agent? <span class="req">*</span></legend>
+            <label><input type="radio" name="has_tax_agent" value="No" required checked> No</label>
+            <label><input type="radio" name="has_tax_agent" value="Yes"> Yes</label>
+          </fieldset>
+          <div data-when="has_tax_agent=Yes">
+            <p class="hint">If you use different agents for different tax types, give the main one here and upload the others' details in the documents step.</p>
+            <div class="grid">
+              <label>Tax agent <span class="req">*</span><input name="agent_name" required></label>
+              <label>Tax agent number <span class="req">*</span><input name="agent_number" required></label>
+              <label>Tax agent contact name<input name="agent_contact_name"></label>
+              <label>E-mail address<input type="email" name="agent_email"></label>
+              <label>Phone number<input type="tel" name="agent_phone"></label>
+            </div>
+            <fieldset class="inline wrap-opts">
+              <legend>Use this agent for:</legend>
+              <span id="agent-types"></span>
+            </fieldset>
+            <label data-when="agent_tax_types=Other">Other tax type<input name="agent_tax_types_other"></label>
+          </div>
+        </fieldset>
+
+        <!-- Enterprise identification -->
+        <fieldset class="card">
+          <legend>Enterprise identification details</legend>
+          <p class="hint" id="id-help">Details of the enterprise's registration with the Investment Promotion Authority (IPA). What is required depends on the enterprise type.</p>
+          <h3 class="sub">Company extract</h3>
+          <div class="grid">
+            <label>Company extract number <span class="req" data-req-extract>*</span><input name="extract_number" data-extract></label>
+            <label>Issuance date<input type="date" name="extract_issue_date"></label>
+            <label>Expiration date<input type="date" name="extract_expiry_date"></label>
+            <label>Place of issuance<input name="extract_place_of_issue" placeholder="e.g. POM"></label>
+            <label>Issuing authority<input name="extract_issuing_authority" placeholder="e.g. IPA"></label>
+          </div>
+          <h3 class="sub">Certificate of incorporation / registration of business name</h3>
+          <div class="grid">
+            <label>Certificate number <span class="req" data-req-cert>*</span><input name="cert_number" data-cert></label>
+            <label>Issuance date<input type="date" name="cert_issue_date"></label>
+            <label>Expiration date<input type="date" name="cert_expiry_date"></label>
+            <label>Place of issuance<input name="cert_place_of_issue"></label>
+            <label>Issuing authority<input name="cert_issuing_authority" placeholder="e.g. IPA, DCI"></label>
+          </div>
+        </fieldset>
+
+        <!-- Head office -->
+        <fieldset class="card">
+          <legend>Head office details</legend>
+          <div class="grid">
+            <label>Section no.<input name="ho_section"></label>
+            <label>Lot no.<input name="ho_lot"></label>
+            <label class="span-2">Street / suburb / district <span class="req">*</span><input name="ho_street" required></label>
+            <label>P.O. Box<input name="ho_po_box"></label>
+            <label>City / post office <span class="req">*</span><input name="ho_city" required></label>
+            <label>Province / state<input name="ho_province" list="provinces"></label>
+            <label>Country <span class="req">*</span><input name="ho_country" list="countries" value="Papua New Guinea" required></label>
+            <label class="span-2">Care of (C/-)<input name="ho_care_of"></label>
+          </div>
+          <h3 class="sub">Head office contact</h3>
+          <div class="grid">
+            <label>Contact name<input name="ho_contact_name"></label>
+            <label>E-mail address<input type="email" name="ho_contact_email"></label>
+            <label>Contact title
+              <select name="ho_contact_title" data-titles><option value="">Select…</option></select>
+            </label>
+            <label data-when="ho_contact_title=Other">Title (please specify) <span class="req">*</span><input name="ho_contact_title_other" required></label>
+            <label>Phone number 1<input type="tel" name="ho_contact_phone1"></label>
+            <label>Phone number 2<input type="tel" name="ho_contact_phone2"></label>
+            <label>Fax number<input type="tel" name="ho_contact_fax"></label>
+          </div>
+        </fieldset>
+
+        <!-- Activities -->
+        <fieldset class="card">
+          <legend>Enterprise activities</legend>
+          <div class="grid">
+            <label class="span-2">Main activity <span class="req">*</span><small>The activity that earns the most revenue</small><input name="main_activity" list="activities" required></label>
+            <label>Other activity<input name="other_activity_1" list="activities"></label>
+            <label>Other activity<input name="other_activity_2" list="activities"></label>
+            <label>Number of employees <span class="req">*</span><small>Including casual and temporary staff</small><input type="number" name="number_of_employees" min="0" max="9999999" step="1" inputmode="numeric" required></label>
+          </div>
+        </fieldset>
+
+        <!-- Investment licence -->
+        <fieldset class="card">
+          <legend>Investment licences <small>(extractive industries only)</small></legend>
+          <fieldset class="inline">
+            <legend>Does the enterprise hold an investment licence (e.g. from the MRA)?</legend>
+            <label><input type="radio" name="has_investment_licence" value="No" checked> No</label>
+            <label><input type="radio" name="has_investment_licence" value="Yes"> Yes</label>
+          </fieldset>
+          <div data-when="has_investment_licence=Yes">
+            <div class="grid">
+              <label>Investment licence number <span class="req">*</span><input name="licence_number" required></label>
+              <label>Trade type <span class="req">*</span>
+                <select name="licence_trade_type" id="trade-type" required><option value="">Select…</option></select>
+              </label>
+              <label>Start date<input type="date" name="licence_start_date"></label>
+              <label>End date<input type="date" name="licence_end_date"></label>
+            </div>
+            <p class="hint">If you hold other licences, upload their details in the documents step.</p>
+          </div>
+        </fieldset>
+
+        <!-- Bank -->
+        <fieldset class="card">
+          <legend>Bank information</legend>
+          <fieldset class="inline">
+            <legend>Does the enterprise hold a bank account? <span class="req">*</span></legend>
+            <label><input type="radio" name="has_bank_account" value="Yes" required> Yes</label>
+            <label><input type="radio" name="has_bank_account" value="No"> No</label>
+          </fieldset>
+          <div data-when="has_bank_account=Yes">
+            <p class="hint">Give the main account here. Upload the details of any other accounts in the documents step.</p>
+            <div class="grid">
+              <label>Account name <span class="req">*</span><input name="bank_account_name" required></label>
+              <label>Account number <span class="req">*</span><input name="bank_account_number" required inputmode="numeric"></label>
+              <label>Bank <span class="req">*</span><input name="bank_name" list="banks" required></label>
+              <label>Branch<input name="bank_branch" placeholder="e.g. Waigani"></label>
+              <label class="span-2">Branch address<input name="bank_address"></label>
+              <label>City / post office<input name="bank_city"></label>
+              <label>Province<input name="bank_province" list="provinces"></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Shareholders -->
+        <fieldset class="card">
+          <legend>Resident <span data-owners>shareholders</span> <small id="owners-req"></small></legend>
+          <p class="hint">List only resident <span data-owners>shareholders</span>. All of them must register as individuals and have a TIN.
+            For a person, give the surname and given names. For a company or trust, give its trading name and registered name.</p>
+          <label class="check" id="public-company-wrap"><input type="checkbox" name="public_company" value="Yes"> This is a publicly traded company (no need to list shareholders)</label>
+          <div id="owners-table"></div>
+          <button class="btn btn-small" type="button" id="add-owner">+ Add a row</button>
+          <p class="status-line pending" id="owners-total"></p>
+        </fieldset>
+
+        <!-- Directors -->
+        <fieldset class="card">
+          <legend>Directors <small id="directors-req"></small></legend>
+          <p class="hint">List every director, resident or not. All directors must register as individuals and have a TIN.
+            A director without a TIN should apply using the individual form (TIN 2).</p>
+          <div id="directors-table"></div>
+          <button class="btn btn-small" type="button" id="add-director">+ Add a director</button>
+        </fieldset>
+
+        <!-- Authorised person -->
+        <fieldset class="card">
+          <legend>Authorised person</legend>
+          <p class="hint">The person submitting this application. They must be authorised by the enterprise, must be a
+            citizen of Papua New Guinea, and must be the Public Officer, a Director, the General Manager, a Trustee (trusts only)
+            or a Partner (partnerships only).</p>
+          <div class="grid">
+            <label>Full name <span class="req">*</span><input name="auth_name" required></label>
+            <label>Role <span class="req">*</span>
+              <select name="auth_role" required data-roles><option value="">Select…</option></select>
+            </label>
+          </div>
+          <label class="check"><input type="checkbox" name="auth_png_citizen" value="Yes" required> I am a citizen of Papua New Guinea <span class="req">*</span></label>
+
+          <h3 class="sub">Identification of the authorised person</h3>
+          <fieldset class="inline wrap-opts">
+            <legend>Which identification do you have? <span class="req">*</span> <small>(tick all that apply)</small></legend>
+            <label><input type="checkbox" name="auth_id_types" value="passport"> Passport</label>
+            <label><input type="checkbox" name="auth_id_types" value="nid"> National ID card</label>
+            <label><input type="checkbox" name="auth_id_types" value="dl"> Driver's licence</label>
+            <label><input type="checkbox" name="auth_id_types" value="bc"> Birth certificate</label>
+            <label><input type="checkbox" name="auth_id_types" value="other"> Other document</label>
+          </fieldset>
+          <p class="error" id="id-error" hidden>Tick at least one type of identification and enter its number.</p>
+          <div data-when="auth_id_types=passport"><div class="grid">
+            <label>Passport number <span class="req">*</span><input name="auth_passport_number" required></label>
+            <label>Expiration date<input type="date" name="auth_passport_expiry_date"></label>
+            <label>Nationality<input name="auth_passport_nationality" list="countries" value="Papua New Guinea"></label>
+          </div></div>
+          <div data-when="auth_id_types=nid"><div class="grid">
+            <label>National ID card number <span class="req">*</span><input name="auth_nid_number" required></label>
+            <label>Expiration date<input type="date" name="auth_nid_expiry_date"></label>
+          </div></div>
+          <div data-when="auth_id_types=dl"><div class="grid">
+            <label>Driver's licence number <span class="req">*</span><input name="auth_dl_number" required></label>
+            <label>Place of issuance<input name="auth_dl_place_of_issue"></label>
+          </div></div>
+          <div data-when="auth_id_types=bc"><div class="grid">
+            <label>Birth certificate number <span class="req">*</span><input name="auth_bc_number" required></label>
+            <label>Place of issuance<input name="auth_bc_place_of_issue"></label>
+          </div></div>
+          <div data-when="auth_id_types=other"><div class="grid">
+            <label>Document type <span class="req">*</span><input name="auth_other_doc_type" required></label>
+            <label>Document number <span class="req">*</span><input name="auth_other_doc_number" required></label>
+          </div></div>
+        </fieldset>
+
+        <!-- Declaration -->
+        <fieldset class="card">
+          <legend>Declaration</legend>
+          <p class="declaration">I declare that the information that I have provided is true and correct in every detail and
+            discloses a full and complete statement of the facts. I understand that the law imposes heavy penalties for false
+            and misleading statements.</p>
+          <label class="check"><input type="checkbox" name="declaration_agreed" value="yes" required> I, the authorised person named above, agree to the declaration <span class="req">*</span></label>
+        </fieldset>
+
+        <div class="error" id="form-error" role="alert" hidden></div>
+        <div class="actions">
+          <a class="btn" href="register.html">← Back</a>
+          <button class="btn btn-primary" type="submit">Next →</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ STEP 2: documents ============ -->
+    <section class="step" id="step-documents" hidden>
+      <h1>Upload supporting documents</h1>
+      <div class="card">
+        <h3>What you need to upload</h3>
+        <ul class="poi" id="doc-checklist"></ul>
+        <p class="hint">PDF, JPG or PNG, up to 5 MB each, at most 12 files. A clear phone photo of a document is fine.</p>
+      </div>
+
+      <div id="doc-list"></div>
+      <button class="btn" type="button" id="add-doc">+ Add another document</button>
+
+      <p class="status-line" id="doc-status"></p>
+      <div class="error" id="doc-error" role="alert" hidden></div>
+      <div class="actions">
+        <button class="btn" type="button" data-go="form">← Back</button>
+        <button class="btn btn-primary" type="button" id="docs-next">Next →</button>
+      </div>
+    </section>
+
+    <!-- ============ STEP 3: selfie ============ -->
+    <section class="step" id="step-selfie" hidden>
+      <h1>Selfie of the authorised person</h1>
+      <div class="card selfie-card">
+        <p>We use this photo to match <strong id="selfie-name">the authorised person</strong> to their identification.
+          Face the camera in good light, remove sunglasses and hats, and keep your whole face inside the oval.</p>
+        <div class="camera">
+          <video id="video" autoplay playsinline muted hidden></video>
+          <img id="selfie-preview" alt="Selfie of the authorised person" hidden>
+          <div class="oval" id="oval" hidden></div>
+          <div class="camera-empty" id="camera-empty">Camera is off</div>
+        </div>
+        <div class="actions center">
+          <button class="btn btn-primary" type="button" id="cam-start">Turn on camera</button>
+          <button class="btn btn-primary" type="button" id="cam-capture" hidden>Take photo</button>
+          <button class="btn" type="button" id="cam-retake" hidden>Retake</button>
+        </div>
+        <p class="hint center">No camera, or it won't start?
+          <label class="linklike">Take or choose a photo instead<input type="file" id="selfie-file" accept="image/jpeg,image/png" capture="user" hidden></label>
+        </p>
+        <canvas id="canvas" hidden></canvas>
+      </div>
+      <p class="error" id="selfie-error" role="alert" hidden></p>
+      <div class="actions">
+        <button class="btn" type="button" data-go="documents">← Back</button>
+        <button class="btn btn-primary" type="button" id="selfie-next" disabled>Submit application →</button>
+      </div>
+    </section>
+
+    <!-- ============ STEP 4: thank you ============ -->
+    <section class="step" id="step-done" hidden>
+      <div class="card narrow done">
+        <div class="tick" aria-hidden="true">✓</div>
+        <h1>Thank you</h1>
+        <p>The TIN application for <strong id="done-name"></strong> has been received.
+          <strong>This is the end of your application process.</strong></p>
+        <p class="ref">Your reference number<br><strong id="done-ref"></strong></p>
+        <p>Please keep this reference number. An IRC officer will review the application and documents, and will contact
+          the main contact if more information is needed.</p>
+        <p class="hint">Remember: each director and the public officer must also have their own TIN. Anyone who does not have one
+          can apply with the <a href="register.html">individual form (TIN 2)</a>.</p>
+        <p class="hint demo-only" hidden>Demo: this application was saved in this browser. Open the <a href="officer.html">officer view</a> to see it.</p>
+        <div class="officer-next register-only" hidden>
+          <p><strong>IRC officers:</strong> this application is now in the TIN Applications Register.</p>
+          <a class="btn btn-primary" id="done-register-link" target="_blank" rel="noopener">Open the register ↗</a>
+        </div>
+        <div class="actions center"><button class="btn" type="button" id="print-btn">Print this page</button></div>
+      </div>
+    </section>
+
+    <div class="overlay" id="overlay" hidden><div class="spinner"></div><p>Submitting your application…</p></div>
+  </main>
+
+  <footer class="site-footer"><div class="wrap">Test version · Internal Revenue Commission · Your Partner in Nation Building</div></footer>
+
+  <datalist id="provinces">
+    <option>National Capital District</option><option>Central</option><option>Gulf</option><option>Western</option>
+    <option>Milne Bay</option><option>Northern (Oro)</option><option>Southern Highlands</option><option>Hela</option>
+    <option>Enga</option><option>Western Highlands</option><option>Jiwaka</option><option>Chimbu (Simbu)</option>
+    <option>Eastern Highlands</option><option>Morobe</option><option>Madang</option><option>East Sepik</option>
+    <option>West Sepik (Sandaun)</option><option>Manus</option><option>New Ireland</option><option>East New Britain</option>
+    <option>West New Britain</option><option>Autonomous Region of Bougainville</option>
+  </datalist>
+  <datalist id="countries">
+    <option>Papua New Guinea</option><option>Australia</option><option>New Zealand</option><option>Fiji</option>
+    <option>Solomon Islands</option><option>Vanuatu</option><option>Indonesia</option><option>Philippines</option>
+    <option>Malaysia</option><option>China</option><option>India</option><option>United Kingdom</option>
+    <option>United States</option><option>Japan</option><option>Korea, Republic of</option><option>Singapore</option>
+  </datalist>
+  <datalist id="banks">
+    <option>Bank South Pacific (BSP)</option><option>Kina Bank</option><option>ANZ PNG</option><option>Westpac PNG</option>
+    <option>TISA Bank</option><option>Women's Micro Bank</option><option>Nationwide Microbank</option>
+    <option>People's Micro Bank</option><option>Credit Corporation</option>
+  </datalist>
+  <datalist id="activities">
+    <option>Agriculture</option><option>Fishing</option><option>Forestry and logging</option><option>Mining and quarrying</option>
+    <option>Oil and gas</option><option>Manufacturing</option><option>Electricity, gas and water</option><option>Construction</option>
+    <option>Wholesale trade</option><option>Retail trade</option><option>Hotels and restaurants</option><option>Land transport</option>
+    <option>Sea and air transport</option><option>Communications</option><option>Banking and finance</option><option>Insurance</option>
+    <option>Real estate and property rental</option><option>Professional services</option><option>Security services</option>
+    <option>Education</option><option>Health and community services</option><option>Church / religious activities</option>
+    <option>Community / not-for-profit services</option><option>Government administration</option><option>Import / export</option>
+  </datalist>
+</body>
+</html>

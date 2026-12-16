@@ -114,10 +114,12 @@ trim(coalesce(triggerBody()?['reference'], ''))
 
 **3. *Condition*, renamed `Request is valid`.** Set *Choose a value* to the expression below, *is equal to*, `true`:
 ```
-and(startsWith(outputs('Reference'), 'TIN2-'), equals(length(outputs('Reference')), 20), not(contains(outputs('Reference'), '/')), not(contains(outputs('Reference'), '.')), greater(length(coalesce(triggerBody()?['documents'], json('[]'))), 0), lessOrEquals(length(coalesce(triggerBody()?['documents'], json('[]'))), 12), not(empty(triggerBody()?['selfie']?['data'])))
+and(or(startsWith(outputs('Reference'), 'TIN2-'), startsWith(outputs('Reference'), 'TIN1-')), equals(length(outputs('Reference')), 20), not(contains(outputs('Reference'), '/')), not(contains(outputs('Reference'), '.')), greater(length(coalesce(triggerBody()?['documents'], json('[]'))), 0), lessOrEquals(length(coalesce(triggerBody()?['documents'], json('[]'))), 12), not(empty(triggerBody()?['selfie']?['data'])))
 ```
 - **If no:** add a *Response* with status code `400`, header `Content-Type: application/json` and body `{"ok": false, "error": "the application was incomplete."}`.
 - **If yes:** add the steps 4 to 8 below.
+
+> **Enterprise (TIN 1) applications, added 17 Dec 2026.** Their references start with `TIN1-` (same length, 20 characters). If your flow was built before this date, open the **Request is valid** condition and replace `startsWith(outputs('Reference'), 'TIN2-')` with `or(startsWith(outputs('Reference'), 'TIN2-'), startsWith(outputs('Reference'), 'TIN1-'))`, then save. Until then the flow answers enterprise applications with "the application was incomplete". Nothing else changes: an enterprise row uses only existing register columns (TIN type = *TIN1 - Non-Individual*, Applicant name = registered name, Business name = trading name, Individual situation = *Enterprise: <type>*, Occupation = main activity, Phone/E-mail = main contact, Home city/province = head office), and every answer is in *Application details*.
 
 **4. *Scope*, renamed `Save application`.** Inside it:
 

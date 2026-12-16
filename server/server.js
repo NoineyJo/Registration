@@ -3,7 +3,8 @@
 //
 //   node server/server.js            (listens on PORT, default 3000)
 //
-// Applications are appended to data/tin2_individual.csv.
+// Applications are appended to data/tin2_individual.csv (individuals)
+// and data/tin1_non_individual.csv (enterprises).
 // Uploaded documents and the selfie go to data/uploads/<reference>/.
 // The data folder is never served to the public.
 
@@ -16,12 +17,16 @@ import {
   TIN2_FIELDS, TIN2_COLUMNS, POI, poiCategory, checkPoiRule,
   csvLine, csvHeader, makeReference, storedDocName, pngDate, PNG_PROVINCES, OUTSIDE_PNG,
 } from '../public/js/fields.js';
+import {
+  TIN1_COLUMNS, TIN1_FORM_TYPE, validateTin1, checkTin1Documents, docLabel, docShortName,
+} from '../public/js/fields-tin1.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const CSV_TIN2 = path.join(DATA_DIR, 'tin2_individual.csv');
+const CSV_TIN1 = path.join(DATA_DIR, 'tin1_non_individual.csv');
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 
@@ -243,6 +248,56 @@ async function handleTin2(req, res) {
   return send(res, 201, { ok: true, reference, firstName: fields.first_name });
 }
 
+// ---------- TIN 1 (enterprise) ----------
+
+async function handleTin1(req, res) {
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  if (rateLimited(ip)) return send(res, 429, { ok: false, errors: ['Too many submissions. Please try again later.'] });
+
+  const body = await readJson(req);
+  const { fields, errors } = validateTin1(body.fields || {});
+
+  const docs = Array.isArray(body.documents) ? body.documents : [];
+  if (!docs.length) errors.push('Upload at least one supporting document.');
+  if (docs.length > MAX_DOCUMENTS) errors.push(`Upload no more than ${MAX_DOCUMENTS} documents.`);
+  const keys = docs.map((d) => String(d.type || ''));
+  if (!errors.length) errors.push(...checkTin1Documents(fields, keys));
+  if (!body.selfie) errors.push('A selfie of the authorised person is required.');
+  if (errors.length) return send(res, 422, { ok: false, errors });
+
+  const decoded = docs.map((d, i) => ({ key: keys[i], ...decodeFile(d, `Document ${i + 1} (${docLabel(keys[i])})`) }));
+  const selfie = decodeFile(body.selfie, 'Selfie');
+  if (selfie.ext === 'pdf') throw new UserError('The selfie must be a photo.');
+
+  const reference = makeReference('TIN1', crypto.randomBytes(3).toString('hex'));
+  const folder = path.join(UPLOAD_DIR, reference);
+  fs.mkdirSync(folder, { recursive: true });
+  const stored = decoded.map((d, i) => {
+    const name = storedDocName(i, docShortName(d.key), d.ext);
+    fs.writeFileSync(path.join(folder, name), d.buf);
+    return `${docLabel(d.key)}: ${name}`;
+  });
+  const selfieName = `selfie.${selfie.ext}`;
+  fs.writeFileSync(path.join(folder, selfieName), selfie.buf);
+
+  const row = {
+    reference,
+    submitted_at: new Date().toISOString(),
+    form_type: TIN1_FORM_TYPE,
+    status: 'Submitted',
+    ...fields,
+    document_count: stored.length,
+    documents: stored.join('; '),
+    selfie_file: selfieName,
+    upload_folder: `uploads/${reference}`,
+    client_ip: ip,
+    user_agent: String(req.headers['user-agent'] || '').slice(0, 200),
+  };
+  appendCsv(CSV_TIN1, TIN1_COLUMNS, row);
+  console.log(`[${row.submitted_at}] TIN1 application ${reference} saved (${stored.length} documents)`);
+  return send(res, 201, { ok: true, reference, registeredName: fields.registered_name });
+}
+
 // ---------- static files ----------
 
 function serveStatic(req, res) {
@@ -266,6 +321,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const { pathname } = new URL(req.url, 'http://x');
     if (pathname === '/api/applications/individual' && req.method === 'POST') return await handleTin2(req, res);
+    if (pathname === '/api/applications/enterprise' && req.method === 'POST') return await handleTin1(req, res);
     if (pathname === '/api/health') return send(res, 200, { ok: true });
     if (pathname === '/api/poi-lists') return send(res, 200, POI);
     if (pathname.startsWith('/api/')) return send(res, 404, { ok: false, errors: ['Not found'] });
@@ -280,5 +336,5 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`TIN Registration Portal running at http://localhost:${PORT}`);
-  console.log(`Applications CSV: ${CSV_TIN2}`);
+  console.log(`Applications CSV: ${CSV_TIN2} (individuals), ${CSV_TIN1} (enterprises)`);
 });

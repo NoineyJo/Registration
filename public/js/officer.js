@@ -2,9 +2,10 @@
 // shows each one with its documents and selfie, and exports the CSV.
 
 import { TIN2_FIELDS, pngDate } from './fields.js';
+import { TIN1_FIELDS, TIN1_FORM_TYPE } from './fields-tin1.js';
 import { listApplications, getApplication, clearApplications, exportCsv, exportRegisterCsv, siteMode } from './demo-store.js';
 import { CONFIG } from './config.js';
-import { REGISTER_LIST, registerViewUrl } from './register.js';
+import { REGISTER_LIST, registerViewUrl, tin1FieldLabel } from './register.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,7 +23,16 @@ function fmtDate(iso) {
   return isNaN(d) ? iso : d.toLocaleString('en-AU', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
+const isTin1 = (r) => r.form_type === TIN1_FORM_TYPE;
+function nameOf(r) {
+  if (isTin1(r)) return r.registered_name;
+  return [r.title === 'Other' ? r.title_other : r.title, r.first_name, r.middle_name, r.last_name].filter(Boolean).join(' ');
+}
 function idSummary(r) {
+  if (isTin1(r)) {
+    return [['Extract', r.extract_number], ['Cert.', r.cert_number], ['Signed by', `${r.auth_name} (${r.auth_role})`]]
+      .filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(', ');
+  }
   return [['Passport', r.passport_number], ['NID', r.nid_number], ['DL', r.dl_number], ['Birth cert.', r.bc_number], [r.other_doc_type || 'Other', r.other_doc_number]]
     .filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(', ');
 }
@@ -35,8 +45,9 @@ async function render() {
     <tr>
       <td><strong>${esc(r.reference)}</strong></td>
       <td>${esc(fmtDate(r.submitted_at))}</td>
-      <td>${esc([r.title === 'Other' ? r.title_other : r.title, r.first_name, r.middle_name, r.last_name].filter(Boolean).join(' '))}</td>
-      <td>${esc(r.date_of_birth)}</td>
+      <td><span class="pill ${isTin1(r) ? 'pill-ent' : ''}">${isTin1(r) ? 'TIN 1' : 'TIN 2'}</span></td>
+      <td>${esc(nameOf(r))}</td>
+      <td>${esc(isTin1(r) ? r.enterprise_type : r.date_of_birth)}</td>
       <td>${esc(idSummary(r))}</td>
       <td>${esc(r.document_count)}</td>
       <td><span class="pill">${esc(r.status)}</span></td>
@@ -50,12 +61,14 @@ async function showDetail(ref) {
   objectUrls.forEach(URL.revokeObjectURL); objectUrls = [];
   const url = (blob) => { const u = URL.createObjectURL(blob); objectUrls.push(u); return u; };
   const r = app.row;
-  $('#detail-title').textContent = `${r.reference} · ${r.first_name} ${r.last_name}`;
+  $('#detail-title').textContent = `${r.reference} · ${nameOf(r)}`;
+  $('#detail-selfie-label').textContent = isTin1(r) ? `Selfie of ${r.auth_name} (authorised person)` : 'Selfie';
   $('#detail-selfie').src = url(app.selfie);
   $('#detail-docs').innerHTML = app.documents.map((d) =>
     `<li><a href="${url(d.blob)}" target="_blank" rel="noopener" title="${esc(d.storedName)}">${esc(d.type)}</a><small>${esc(d.name)}</small></li>`).join('');
-  $('#detail-fields').innerHTML = ['reference', 'submitted_at', 'status', ...TIN2_FIELDS]
-    .filter((f) => r[f]).map((f) => `<dt>${esc(label(f))}</dt><dd>${esc(r[f])}</dd>`).join('');
+  const lbl = isTin1(r) ? (f) => (['reference', 'submitted_at', 'status'].includes(f) ? label(f) : tin1FieldLabel(f)) : label;
+  $('#detail-fields').innerHTML = ['reference', 'submitted_at', 'status', ...(isTin1(r) ? TIN1_FIELDS : TIN2_FIELDS)]
+    .filter((f) => r[f]).map((f) => `<dt>${esc(lbl(f))}</dt><dd class="pre">${esc(r[f])}</dd>`).join('');
   $('#detail').hidden = false;
   $('#detail').scrollIntoView({ behavior: 'smooth' });
 }
@@ -73,7 +86,8 @@ function download(text, name) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-$('#csv-btn').addEventListener('click', async () => download(await exportCsv(), 'tin2_individual.csv'));
+$('#csv-btn').addEventListener('click', async () => download(await exportCsv('TIN2'), 'tin2_individual.csv'));
+$('#csv1-btn').addEventListener('click', async () => download(await exportCsv('TIN1'), 'tin1_non_individual.csv'));
 $('#register-csv-btn').addEventListener('click', async () => {
   const stamp = pngDate();
   download(await exportRegisterCsv(), `register_import_${stamp}.csv`);
