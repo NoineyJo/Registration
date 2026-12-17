@@ -7,7 +7,7 @@
 import { POI, makeReference, storedDocName, pngDate } from './fields.js';
 import {
   TIN1_FORM_TYPE, TIN1_REASONS, ENTERPRISE_TYPES, AUTHORISED_ROLES, CONTACT_TITLES, LICENCE_TRADE_TYPES,
-  AGENT_TAX_TYPES, BUSINESS_ACTIVITIES, REQUIRED_ENTITY_DOCS, DOC_GROUPS, OFFICIAL_DOCS, acceptedEntityDocs, roleAllowed, ownersLabel,
+  AGENT_TAX_TYPES, BUSINESS_ACTIVITIES, subActivitiesOf, REQUIRED_ENTITY_DOCS, DOC_GROUPS, OFFICIAL_DOCS, acceptedEntityDocs, roleAllowed, ownersLabel,
   needsExtract, needsCertificate, docKey, parseDocKey, docLabel, docShortName, checkTin1Documents,
   validateTin1, packRows, SHAREHOLDER_COLS, DIRECTOR_COLS, MAX_PEOPLE, PLACE_COLS, MAX_PLACES,
 } from './fields-tin1.js';
@@ -145,6 +145,17 @@ form.addEventListener('input', () => {
   const n = form.elements.main_contact_name.value.trim();
   $('#ppb-same-note').textContent = n ? `The main contact's details (${n}) will be used.` : "The main contact's details will be used.";
 });
+
+// Sub-activity: the sub-major groups of the business activity chosen.
+function fillSubActivities() {
+  const sel = $('#sub-activity');
+  const list = subActivitiesOf(form.elements.main_activity.value);
+  const keep = sel.value;
+  sel.innerHTML = !list.length ? opt('', 'Select the business activity first…')
+    : (list.length > 1 ? opt('', 'Select sub-activity…') : '') + list.map((t) => opt(t, t, t === keep)).join('');
+}
+form.elements.main_activity.addEventListener('change', fillSubActivities);
+fillSubActivities();
 
 // The main contact is usually the authorised person: copy name and role until edited.
 const touched = new Set();
