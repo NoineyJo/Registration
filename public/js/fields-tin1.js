@@ -5,7 +5,7 @@
 
 import { POI, checkPoiRule, pngDate, META_FIELDS, FILE_FIELDS, AUDIT_FIELDS } from './fields.js';
 import { placeOf, PNG } from './png-places.js';
-import { activityNumber, pngsicCodeOf } from './pngsic.js';
+import { pngsicCodeOf } from './pngsic.js';
 
 export const TIN1_FIELDS = [
   // Reason for completing this form
@@ -97,8 +97,7 @@ const ACTIVITY_NAMES = [
   'P - PRIVATE HOUSEHOLDS WITH EMPLOYED PERSONS',
   'Q - EXTRA-TERRITORIAL ORGANIZATIONS AND BODIES',
 ];
-// Numbered 1000, 2000 … 17000 (IRC numbering) instead of the PNGSIC letters A … Q.
-export const BUSINESS_ACTIVITIES = ACTIVITY_NAMES.map((a) => `${activityNumber(a[0])} - ${a.slice(4)}`);
+export const BUSINESS_ACTIVITIES = ACTIVITY_NAMES;
 // Sub-activities come from PNGSIC Part II (js/pngsic.js), numbered under each business activity.
 export { subActivitiesOf } from './pngsic.js';
 

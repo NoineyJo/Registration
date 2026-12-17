@@ -625,21 +625,22 @@ export const PNGSIC = {};
 }
 
 // ---------- IRC numbering (17 Dec 2026) ----------
-// Business activities are numbered 1000, 2000 … 17000 (A = 1000, B = 2000 …).
-// Sub-activities are the PNGSIC 4-digit classes, numbered in order within each
-// business activity; the first digit is the first digit of the business activity
-// number: under 1000 → 1001, 1002 …; under 4000 → 4001 …; under 10000 → 1001 ….
+// Business activities keep their letters (A … Q). Each counts as 1000, 2000 …
+// 17000 for numbering its sub-activities: the PNGSIC 4-digit classes, numbered
+// in order within the business activity, whose first digit is the first digit of
+// that number: under A → 1001, 1002 …; under D → 4001 …; under J (10000) → 1001 ….
 // The official PNGSIC class code is kept alongside (pngsicCodeOf) for officers.
 
 export const LETTERS = Object.keys(PNGSIC); // A … Q
 
 export function activityNumber(letter) { return (LETTERS.indexOf(letter) + 1) * 1000; }
+// "D - MANUFACTURING" → "D"
 function letterOfActivity(activity) {
-  const n = parseInt(String(activity || ''), 10);
-  return n && n % 1000 === 0 ? LETTERS[n / 1000 - 1] : undefined;
+  const l = String(activity || '').charAt(0);
+  return LETTERS.includes(l) ? l : undefined;
 }
 
-// [{ division, items: [{ code, title, pngsic, label }] }] for a business activity ("4000 - MANUFACTURING").
+// [{ division, items: [{ code, title, pngsic, label }] }] for a business activity ("D - MANUFACTURING").
 export function subActivitiesOf(activity) {
   const letter = letterOfActivity(activity);
   if (!letter) return [];
