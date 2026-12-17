@@ -234,3 +234,4 @@ dd.pre { white-space: pre-line; }
 fieldset.greyed { background: #f3f4f6; }
 fieldset.greyed > :not(legend):not(.greyed-note) { opacity: .45; pointer-events: none; }
 .greyed-note { background: #fff; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 6px; font-size: .9rem; margin: 0 0 12px; }
+.lead.wide-lead { max-width: none; }
