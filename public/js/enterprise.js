@@ -139,6 +139,12 @@ form.addEventListener('change', (e) => {
 form.addEventListener('input', applyConditions);
 for (const n of ['business_reg_date', 'extract_issue_date', 'cert_issue_date']) form.elements[n].max = pngDate();
 
+// "Same as main contact": show whose details will be used.
+form.addEventListener('input', () => {
+  const n = form.elements.main_contact_name.value.trim();
+  $('#ppb-same-note').textContent = n ? `The main contact's details (${n}) will be used.` : "The main contact's details will be used.";
+});
+
 // The main contact is usually the authorised person: copy name and role until edited.
 const touched = new Set();
 ['auth_name', 'auth_role'].forEach((n) => form.elements[n].addEventListener('input', () => touched.add(n)));

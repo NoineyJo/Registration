@@ -26,7 +26,7 @@ export const TIN1_FIELDS = [
   // Principal place of business
   'ppb_section', 'ppb_lot', 'ppb_street', 'ppb_suburb', 'ppb_city', 'ppb_province', 'ppb_district', 'ppb_country',
   'ppb_po_box', 'ppb_care_of',
-  'ppb_contact_name', 'ppb_contact_email', 'ppb_contact_title', 'ppb_contact_title_other',
+  'ppb_contact_same', 'ppb_contact_name', 'ppb_contact_email', 'ppb_contact_title', 'ppb_contact_title_other',
   'ppb_contact_phone1', 'ppb_contact_phone2', 'ppb_contact_fax',
   // Additional places of business
   'has_additional_places', 'additional_place_count', 'additional_places',
@@ -297,7 +297,18 @@ export function validateTin1(input) {
   need('main_contact_email', 'Main contact e-mail address');
   need('main_contact_phone1', 'Main contact phone number 1');
   if (f.second_contact_title === 'Other') need('second_contact_title_other', 'Second contact title (other)');
-  if (f.ppb_contact_title === 'Other') need('ppb_contact_title_other', 'Principal place of business contact title (other)');
+  // Contact at the principal place of business: "same as main contact" copies the main contact.
+  if (f.ppb_contact_same !== 'No') {
+    f.ppb_contact_same = 'Yes';
+    f.ppb_contact_name = f.main_contact_name; f.ppb_contact_email = f.main_contact_email;
+    f.ppb_contact_title = f.main_contact_title; f.ppb_contact_title_other = '';
+    f.ppb_contact_phone1 = f.main_contact_phone1; f.ppb_contact_phone2 = f.main_contact_phone2;
+    f.ppb_contact_fax = f.main_contact_fax;
+  } else {
+    need('ppb_contact_name', 'Principal place of business contact name');
+    need('ppb_contact_phone1', 'Principal place of business contact phone number 1');
+    if (f.ppb_contact_title === 'Other') need('ppb_contact_title_other', 'Principal place of business contact title (other)');
+  }
 
   if (f.has_tax_agent === 'Yes') {
     need('agent_name', 'Tax agent');

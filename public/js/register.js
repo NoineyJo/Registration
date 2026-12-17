@@ -68,7 +68,7 @@ const TIN1_LABELS = {
   ppb_street: 'Principal place of business – street', ppb_suburb: 'Principal place of business – suburb',
   ppb_city: 'Principal place of business – city / town', ppb_province: 'Principal place of business – province',
   ppb_district: 'Principal place of business – district', ppb_country: 'Principal place of business – country',
-  ppb_po_box: 'P.O. Box', ppb_care_of: 'Care of (C/-)',
+  ppb_contact_same: 'Contact is the same as the main contact', ppb_po_box: 'P.O. Box', ppb_care_of: 'Care of (C/-)',
   has_additional_places: 'Has additional places of business', additional_place_count: 'Additional places of business listed',
   additional_places: 'Additional places of business (name | Section No. | Lot No. | street | suburb | city | district | province | country)',
   main_activity: 'Main activity', other_activity_1: 'Other activity', other_activity_2: 'Other activity',

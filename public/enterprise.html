@@ -171,14 +171,20 @@
             </div>
           </div>
           <h3 class="sub">Contact at the principal place of business</h3>
-          <div class="grid">
-            <label>Contact name<input name="ppb_contact_name"></label>
+          <fieldset class="inline">
+            <legend>Is the contact here the same as the main contact? <span class="req">*</span></legend>
+            <label><input type="radio" name="ppb_contact_same" value="Yes" required checked> Yes, same as main contact</label>
+            <label><input type="radio" name="ppb_contact_same" value="No"> No, someone else</label>
+          </fieldset>
+          <p class="hint" data-when="ppb_contact_same=Yes" id="ppb-same-note">The main contact's details will be used.</p>
+          <div class="grid" data-when="ppb_contact_same=No">
+            <label>Contact name <span class="req">*</span><input name="ppb_contact_name" required></label>
             <label>E-mail address<input type="email" name="ppb_contact_email"></label>
             <label>Contact title
               <select name="ppb_contact_title" data-titles><option value="">Select…</option></select>
             </label>
             <label data-when="ppb_contact_title=Other">Title (please specify) <span class="req">*</span><input name="ppb_contact_title_other" required></label>
-            <label>Phone number 1<input type="tel" name="ppb_contact_phone1"></label>
+            <label>Phone number 1 <span class="req">*</span><input type="tel" name="ppb_contact_phone1" required></label>
             <label>Phone number 2<input type="tel" name="ppb_contact_phone2"></label>
             <label>Fax number<input type="tel" name="ppb_contact_fax"></label>
           </div>
