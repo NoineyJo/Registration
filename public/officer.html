@@ -2,6 +2,26 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- After a deploy, a browser may still hold this page for up to 10 minutes while
+       fetching newer scripts and styles, giving a half-updated page. This compares the
+       page's build with the latest published build and loads the fresh page once.
+       __BUILD__ is filled in by scripts/stamp-version.mjs at deploy time. -->
+  <script>
+    (function () {
+      var build = '__BUILD__';
+      if (build.indexOf('__') === 0 || !window.fetch) return;
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (v) {
+          if (!v || !v.version || v.version === build) return;
+          var key = 'reloadedFor:' + v.version;
+          try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) { return; }
+          var q = new URLSearchParams(location.search); q.set('_v', v.version);
+          location.replace(location.pathname + '?' + q.toString() + location.hash);
+        })
+        .catch(function () {});
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Officer view (demo) | TIN Registration</title>
   <link rel="icon" type="image/png" href="img/irc-logo.png">

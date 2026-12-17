@@ -31,6 +31,8 @@ for (const file of files) {
     // <script src="js/app.js">, <link href="css/styles.css">
     after = before.replace(/\b(src|href)="((?!https?:|\/\/|#|mailto:)[^"?#]+\.(?:js|css))"/g,
       (m, attr, url) => `${attr}="${url}?v=${version}"`);
+    // The page's own build, compared with version.json to catch a page kept by the browser.
+    after = after.replace(/'__BUILD__'/g, `'${version}'`);
   } else {
     // import … from './x.js', export … from './x.js', import('./x.js')
     after = before.replace(/(\bfrom\s*|\bimport\s*\(\s*|^\s*import\s*)(['"])(\.{1,2}\/[^'"?]+\.js)\2/gm,
@@ -38,4 +40,6 @@ for (const file of files) {
   }
   if (after !== before) { fs.writeFileSync(file, after); changed++; }
 }
+// The latest published build, fetched with no-store by every page.
+fs.writeFileSync(path.join(root, 'version.json'), JSON.stringify({ version }) + '\n');
 console.log(`Stamped version ${version} into ${changed} of ${files.length} files.`);
