@@ -191,7 +191,7 @@ dl.fields dd { word-break: break-word; }
 @media print { .demo-banner { display: none !important; } }
 
 /* read-only (auto-filled) select */
-select.locked { background: #eceef1; color: #4a525d; border-color: #d4d9df; cursor: not-allowed; }
+select.locked, input.locked { background: #eceef1; color: #4a525d; border-color: #d4d9df; cursor: not-allowed; }
 
 /* day + month pickers */
 fieldset.daymonth > legend { font-size: .92rem; font-weight: 600; margin-bottom: 4px; padding: 0; }
@@ -222,3 +222,11 @@ fieldset.daymonth .pair { display: grid; grid-template-columns: 90px 1fr; gap: 8
 .pill-ent { background: #fdf3dc; color: var(--accent-ink); }
 dd.pre { white-space: pre-line; }
 @media (max-width: 640px) { .person-row label { flex-basis: 100%; } }
+.place { background: #fafbfc; margin: 0; }
+.place .toolbar { margin-bottom: 6px; }
+.addr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 18px; }
+.addr-grid .row-start { grid-column-start: 1; }
+.addr-grid .row-full { grid-column: 1 / -1; }
+.addr-grid .hint { margin: -6px 0 0; }
+@media (max-width: 700px) { .addr-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 460px) { .addr-grid { grid-template-columns: 1fr; } }

@@ -4,6 +4,7 @@
 // same checks. The CSV columns are built from TIN1_FIELDS.
 
 import { POI, checkPoiRule, pngDate, META_FIELDS, FILE_FIELDS, AUDIT_FIELDS } from './fields.js';
+import { placeOf, PNG } from './png-places.js';
 
 export const TIN1_FIELDS = [
   // Reason for completing this form
@@ -22,10 +23,13 @@ export const TIN1_FIELDS = [
   // Enterprise identification
   'extract_number', 'extract_issue_date', 'extract_expiry_date', 'extract_place_of_issue', 'extract_issuing_authority',
   'cert_number', 'cert_issue_date', 'cert_expiry_date', 'cert_place_of_issue', 'cert_issuing_authority',
-  // Head office
-  'ho_section', 'ho_lot', 'ho_street', 'ho_po_box', 'ho_city', 'ho_province', 'ho_country', 'ho_care_of',
-  'ho_contact_name', 'ho_contact_email', 'ho_contact_title', 'ho_contact_title_other',
-  'ho_contact_phone1', 'ho_contact_phone2', 'ho_contact_fax',
+  // Principal place of business
+  'ppb_section', 'ppb_lot', 'ppb_street', 'ppb_suburb', 'ppb_city', 'ppb_province', 'ppb_district', 'ppb_country',
+  'ppb_po_box', 'ppb_care_of',
+  'ppb_contact_name', 'ppb_contact_email', 'ppb_contact_title', 'ppb_contact_title_other',
+  'ppb_contact_phone1', 'ppb_contact_phone2', 'ppb_contact_fax',
+  // Additional places of business
+  'has_additional_places', 'additional_place_count', 'additional_places',
   // Enterprise activities
   'main_activity', 'other_activity_1', 'other_activity_2', 'number_of_employees',
   // Investment licence
@@ -223,7 +227,36 @@ export const DIRECTOR_COLS = ['surname', 'given', 'tin', 'resident'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIN = /^\d{9}$/;
-const LONG_FIELDS = new Set(['shareholders', 'directors', 'modification_details']);
+const LONG_FIELDS = new Set(['shareholders', 'directors', 'modification_details', 'additional_places']);
+
+// ---------- addresses ----------
+// Additional places of business, one line each:
+//   "Name / description | Section No. | Lot No. | Street | Suburb | City | District | Province | Country"
+export const PLACE_COLS = ['name', 'section', 'lot', 'street', 'suburb', 'city', 'district', 'province', 'country'];
+export const MAX_PLACES = 10;
+
+// Checks one address (principal or additional) and fixes the district,
+// province and country of a listed town from the town list.
+// a: { section, lot, street, suburb, city, district, province, country }
+export function checkAddress(a, label) {
+  const errors = [];
+  if (!a.street && !a.suburb) errors.push(`${label}: give the street or the suburb.`);
+  if (!a.city) { errors.push(`${label}: choose the city or town.`); return errors; }
+  const place = placeOf(a.city);
+  if (place) {
+    a.province = place.province; a.country = place.country;
+    if (place.districts.length === 1) a.district = place.districts[0];
+    else if (!place.districts.includes(a.district)) errors.push(`${label}: choose the district (${place.districts.join(', ')}).`);
+  } else {
+    if (!a.country) errors.push(`${label}: give the country.`);
+    if (/^(papua new guinea|png)$/i.test(a.country)) {
+      a.country = PNG;
+      if (!a.province) errors.push(`${label}: give the province.`);
+      if (!a.district) errors.push(`${label}: give the district.`);
+    }
+  }
+  return errors;
+}
 
 export function needsExtract(type) { return (REQUIRED_ENTITY_DOCS[type] || []).some((g) => g.includes('Company Extract (IPA)')); }
 export function needsCertificate(type) {
@@ -264,7 +297,7 @@ export function validateTin1(input) {
   need('main_contact_email', 'Main contact e-mail address');
   need('main_contact_phone1', 'Main contact phone number 1');
   if (f.second_contact_title === 'Other') need('second_contact_title_other', 'Second contact title (other)');
-  if (f.ho_contact_title === 'Other') need('ho_contact_title_other', 'Head office contact title (other)');
+  if (f.ppb_contact_title === 'Other') need('ppb_contact_title_other', 'Principal place of business contact title (other)');
 
   if (f.has_tax_agent === 'Yes') {
     need('agent_name', 'Tax agent');
@@ -276,9 +309,21 @@ export function validateTin1(input) {
   if (needsExtract(t)) need('extract_number', 'Company extract number');
   if (needsCertificate(t)) need('cert_number', 'Certificate of registration / incorporation number');
 
-  need('ho_street', 'Head office street / suburb / district');
-  need('ho_city', 'Head office city / post office');
-  need('ho_country', 'Head office country');
+  // Principal place of business (district / province / country set from the town list)
+  const ppb = {};
+  for (const k of ['section', 'lot', 'street', 'suburb', 'city', 'district', 'province', 'country']) ppb[k] = f[`ppb_${k}`];
+  errors.push(...checkAddress(ppb, 'Principal place of business'));
+  for (const k of Object.keys(ppb)) f[`ppb_${k}`] = ppb[k];
+
+  // Additional places of business
+  const places = f.has_additional_places === 'Yes'
+    ? unpackRows(f.additional_places, PLACE_COLS).filter((r) => Object.values(r).some(Boolean)) : [];
+  if (f.has_additional_places === 'Yes' && !places.length) errors.push('Add the additional places of business, or answer No.');
+  if (places.length > MAX_PLACES) errors.push(`List at most ${MAX_PLACES} additional places of business; attach the rest as a document.`);
+  places.forEach((r, i) => errors.push(...checkAddress(r, `Additional place of business ${i + 1}`)));
+  f.has_additional_places = places.length ? 'Yes' : 'No';
+  f.additional_places = packRows(places, PLACE_COLS);
+  f.additional_place_count = String(places.length);
 
   need('main_activity', 'Main activity');
   if (!/^\d{1,7}$/.test(f.number_of_employees)) errors.push('Number of employees must be a whole number (0 or more).');
@@ -330,7 +375,7 @@ export function validateTin1(input) {
   if (f.auth_other_doc_number) need('auth_other_doc_type', 'Type of the other identification document');
   if (f.declaration_agreed !== 'yes') errors.push('The authorised person must accept the declaration.');
 
-  for (const k of ['main_contact_email', 'second_contact_email', 'agent_email', 'ho_contact_email']) {
+  for (const k of ['main_contact_email', 'second_contact_email', 'agent_email', 'ppb_contact_email']) {
     if (f[k] && !EMAIL.test(f[k])) errors.push(`${k.replace(/_/g, ' ')} is not a valid e-mail address.`);
   }
   const today = pngDate();

@@ -9,8 +9,9 @@ import {
   TIN1_FORM_TYPE, TIN1_REASONS, ENTERPRISE_TYPES, AUTHORISED_ROLES, CONTACT_TITLES, LICENCE_TRADE_TYPES,
   AGENT_TAX_TYPES, REQUIRED_ENTITY_DOCS, DOC_GROUPS, OFFICIAL_DOCS, acceptedEntityDocs, roleAllowed, ownersLabel,
   needsExtract, needsCertificate, docKey, parseDocKey, docLabel, docShortName, checkTin1Documents,
-  validateTin1, packRows, SHAREHOLDER_COLS, DIRECTOR_COLS, MAX_PEOPLE,
+  validateTin1, packRows, SHAREHOLDER_COLS, DIRECTOR_COLS, MAX_PEOPLE, PLACE_COLS, MAX_PLACES,
 } from './fields-tin1.js';
+import { placeOf, townsByProvince, OTHER_TOWN, PNG } from './png-places.js';
 import { saveApplication, siteMode } from './demo-store.js';
 import { buildRegisterItemTin1, registerViewUrl } from './register.js';
 import { CONFIG } from './config.js';
@@ -126,7 +127,7 @@ function applyConditions() {
     : docs ? `You will need to upload: ${docs.map((g) => g.join(' or ')).join('; ')}.`
     : 'No enterprise document is mandatory for this type, but please upload any you have.';
   $$('input, select, textarea', form).forEach((inp) => {
-    if (inp.closest('.people')) return;
+    if (inp.closest('.people, .addr')) return; // managed by their own code
     inp.disabled = !!inp.closest('[data-when][hidden]');
   });
 }
@@ -194,6 +195,115 @@ $('#add-director').addEventListener('click', () => { PEOPLE.directors.rows.push(
 renderPeople('owners'); renderPeople('directors');
 applyConditions();
 
+// ---------- addresses: city / town drives district, province and country ----------
+
+const CITY_OPTIONS = opt('', 'Select city / town…') + townsByProvince().map(([prov, towns]) =>
+  `<optgroup label="${esc(prov)}">${towns.map((t) => opt(t)).join('')}</optgroup>`).join('') +
+  `<optgroup label="Not listed">${opt(OTHER_TOWN, 'Other – town not listed, or outside PNG')}</optgroup>`;
+
+// A greyed-out field that the taxpayer cannot change (still submitted, unlike disabled).
+function lock(el, locked) {
+  el.classList.toggle('locked', locked);
+  el.readOnly = locked;
+  el.tabIndex = locked ? -1 : 0;
+  el.setAttribute('aria-readonly', String(locked));
+}
+const blockLocked = (e) => { if (e.target.classList?.contains('locked') && e.key !== 'Tab') e.preventDefault(); };
+form.addEventListener('mousedown', blockLocked);
+form.addEventListener('keydown', blockLocked);
+
+// box: an element holding [data-a] fields and [data-a-wrap] wrappers.
+function wireAddress(box) {
+  const a = (k) => $(`[data-a="${k}"]`, box);
+  const wrap = (k) => $(`[data-a-wrap="${k}"]`, box);
+  const show = (k, on) => { wrap(k).hidden = !on; $$('input, select', wrap(k)).forEach((x) => { x.disabled = !on; }); };
+  a('city').innerHTML = CITY_OPTIONS;
+  function sync() {
+    const city = a('city').value;
+    const other = city === OTHER_TOWN;
+    const place = placeOf(city);
+    show('city_other', other);
+    show('district_txt', other);
+    show('district_sel', !other);
+    const sel = a('district_sel');
+    if (place) {
+      const keep = sel.value;
+      sel.innerHTML = (place.districts.length > 1 ? opt('', 'Select district…') : '') +
+        place.districts.map((d) => opt(d, d, d === keep)).join('');
+      a('province').value = place.province;
+      a('country').value = place.country;
+    } else if (!other) {
+      sel.innerHTML = opt('', 'Filled in from the city / town');
+      a('province').value = ''; a('country').value = '';
+    } else if (!a('country').value) {
+      a('country').value = PNG;
+    }
+    lock(sel, !place || place.districts.length === 1);
+    lock(a('province'), !other);
+    lock(a('country'), !other);
+    // Outside PNG: province (state) and district are optional.
+    const inPng = !other || /^(papua new guinea|png)$/i.test(a('country').value.trim());
+    a('province').required = inPng; a('district_txt').required = inPng;
+    $$('.req', a('province').parentElement).concat($$('.req', wrap('district_txt'))).forEach((r) => { r.hidden = !inPng; });
+  }
+  a('city').addEventListener('change', sync);
+  a('country').addEventListener('input', sync);
+  sync();
+}
+// The address of an address box, as { section, lot, street, suburb, city, district, province, country }.
+function readAddress(box) {
+  const v = (k) => ($(`[data-a="${k}"]`, box)?.value || '').trim();
+  const other = v('city') === OTHER_TOWN;
+  return {
+    section: v('section'), lot: v('lot'), street: v('street'), suburb: v('suburb'),
+    city: other ? v('city_other') : v('city'), district: other ? v('district_txt') : v('district_sel'),
+    province: v('province'), country: v('country'),
+  };
+}
+wireAddress($('#ppb-addr'));
+
+const PLACE_HTML = `
+  <div class="addr-grid">
+    <label class="row-full">Name or description <small>(e.g. Lae branch, warehouse)</small><input data-a="name"></label>
+    <label class="row-start">Section No.<input data-a="section"></label>
+    <label>Lot No.<input data-a="lot"></label>
+    <label class="row-start">Street<input data-a="street"></label>
+    <label>Suburb<input data-a="suburb"></label>
+    <label class="row-start">City / town <span class="req">*</span><select data-a="city" required></select></label>
+    <label>Province <span class="req">*</span><input data-a="province" list="provinces" required></label>
+    <label data-a-wrap="district_sel">District <span class="req">*</span><select data-a="district_sel" required></select></label>
+    <label data-a-wrap="district_txt" hidden>District <span class="req">*</span><input data-a="district_txt" required></label>
+    <label>Country <span class="req">*</span><input data-a="country" list="countries" required></label>
+    <label class="row-start" data-a-wrap="city_other" hidden>City / town (not listed) <span class="req">*</span><input data-a="city_other" required></label>
+  </div>`;
+
+function renumberPlaces() {
+  $$('#places-list .place').forEach((p, i) => { $('.place-title', p).textContent = `Place of business ${i + 2}`; });
+  $('#add-place').disabled = $$('#places-list .place').length >= MAX_PLACES;
+}
+function addPlace() {
+  const box = document.createElement('div');
+  box.className = 'place card';
+  box.innerHTML = `<div class="toolbar"><h3 class="place-title"></h3>
+    <button type="button" class="btn btn-small btn-ghost" data-remove>Remove</button></div>${PLACE_HTML}`;
+  $('[data-remove]', box).addEventListener('click', () => { box.remove(); renumberPlaces(); });
+  $('#places-list').appendChild(box);
+  wireAddress(box);
+  renumberPlaces();
+  return box;
+}
+$('#add-place').addEventListener('click', () => { $('[data-a="city"]', addPlace()).focus(); });
+// Answering Yes opens the first place; No leaves the list out of the form.
+form.addEventListener('change', (e) => {
+  if (e.target.name !== 'has_additional_places') return;
+  const yes = e.target.value === 'Yes';
+  if (yes && !$$('#places-list .place').length) addPlace();
+  $$('#places-list input, #places-list select').forEach((x) => {
+    if (!yes) x.disabled = true;
+    else if (!x.closest('[data-a-wrap][hidden]')) x.disabled = false;
+  });
+});
+
 function collectForm() {
   const out = {};
   for (const el of form.elements) {
@@ -209,6 +319,12 @@ function collectForm() {
     out[el.name] = el.value.trim();
   }
   out.agent_tax_types = (out.agent_tax_types || []).join(' | ');
+  const ppb = readAddress($('#ppb-addr'));
+  for (const [k, v] of Object.entries(ppb)) out[`ppb_${k}`] = v;
+  delete out.ppb_city_other;
+  out.additional_places = out.has_additional_places === 'Yes'
+    ? packRows($$('#places-list .place').map((p) => ({ name: ($('[data-a="name"]', p).value || '').trim(), ...readAddress(p) })), PLACE_COLS)
+    : '';
   delete out.auth_id_types; // the tick boxes only open the fields; the numbers are saved
   const filled = (r) => Object.values(r).some((v) => v);
   out.shareholders = out.public_company === 'Yes' ? '' : packRows(PEOPLE.owners.rows.filter(filled), SHAREHOLDER_COLS);

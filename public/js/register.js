@@ -64,9 +64,13 @@ const TIN1_LABELS = {
   agent_contact_name: 'Tax agent contact', agent_email: 'Tax agent e-mail', agent_phone: 'Tax agent phone',
   agent_tax_types: 'Agent used for', agent_tax_types_other: 'Agent used for (other)',
   extract_number: 'Company extract number', cert_number: 'Certificate number',
-  ho_section: 'Head office section', ho_lot: 'Head office lot', ho_street: 'Head office street / suburb',
-  ho_po_box: 'Head office P.O. Box', ho_city: 'Head office city', ho_province: 'Head office province',
-  ho_country: 'Head office country', ho_care_of: 'Head office care of',
+  ppb_section: 'Principal place of business – Section No.', ppb_lot: 'Principal place of business – Lot No.',
+  ppb_street: 'Principal place of business – street', ppb_suburb: 'Principal place of business – suburb',
+  ppb_city: 'Principal place of business – city / town', ppb_province: 'Principal place of business – province',
+  ppb_district: 'Principal place of business – district', ppb_country: 'Principal place of business – country',
+  ppb_po_box: 'P.O. Box', ppb_care_of: 'Care of (C/-)',
+  has_additional_places: 'Has additional places of business', additional_place_count: 'Additional places of business listed',
+  additional_places: 'Additional places of business (name | Section No. | Lot No. | street | suburb | city | district | province | country)',
   main_activity: 'Main activity', other_activity_1: 'Other activity', other_activity_2: 'Other activity',
   number_of_employees: 'Number of employees', has_investment_licence: 'Holds an investment licence',
   public_company: 'Publicly traded company', shareholder_count: 'Shareholders / partners / trustees listed',
@@ -77,13 +81,14 @@ const TIN1_LABELS = {
 };
 const TIN1_SECTIONS = {
   reason: 'REASON', main_enterprise: 'ENTERPRISE', main_contact_name: 'CONTACTS', has_tax_agent: 'TAX AGENT',
-  extract_number: 'ENTERPRISE IDENTIFICATION', ho_section: 'HEAD OFFICE', main_activity: 'ACTIVITIES',
+  extract_number: 'ENTERPRISE IDENTIFICATION', ppb_section: 'PRINCIPAL PLACE OF BUSINESS',
+  has_additional_places: 'ADDITIONAL PLACES OF BUSINESS', main_activity: 'ACTIVITIES',
   has_investment_licence: 'INVESTMENT LICENCE', has_bank_account: 'BANK', public_company: 'SHAREHOLDERS / PARTNERS / TRUSTEES',
   director_count: 'DIRECTORS', auth_name: 'AUTHORISED PERSON', declaration_agreed: 'DECLARATION',
 };
 export function tin1FieldLabel(name) {
   if (TIN1_LABELS[name]) return TIN1_LABELS[name];
-  const s = name.replace(/^auth_/, 'Authorised person ').replace(/^ho_/, 'Head office ')
+  const s = name.replace(/^auth_/, 'Authorised person ').replace(/^ppb_contact_/, 'Principal place of business contact ')
     .replace(/^extract_/, 'Company extract ').replace(/^cert_/, 'Certificate ').replace(/^licence_/, 'Licence ')
     .replace(/^bank_/, 'Bank ').replace(/^main_contact_/, 'Main contact ').replace(/^second_contact_/, 'Second contact ')
     .replace(/_/g, ' ').replace(/\bnid\b/, 'National ID').replace(/\bdl\b/, "driver's licence").replace(/\bbc\b/, 'birth certificate')
@@ -156,7 +161,7 @@ export function buildRegisterItem({ reference, fields: f, documents, siteUrl }) 
 // in the register are used, so the list needs no change:
 //   Applicant name = registered name, Business name = trading name,
 //   Individual situation = "Enterprise: <type>", Occupation = main activity,
-//   Phone / E-mail = main contact, Home city / province = head office.
+//   Phone / E-mail = main contact, Home city / province = principal place of business.
 // Every answer is in "Application details".
 export function buildRegisterItemTin1({ reference, fields: f, documents, siteUrl }) {
   const folderUrl = siteUrl ? `${siteUrl.replace(/\/+$/, '')}/${DOCUMENTS_LIBRARY}/${reference}` : '';
@@ -167,8 +172,8 @@ export function buildRegisterItemTin1({ reference, fields: f, documents, siteUrl
     ApplicationReason: text(f.reason),
     ApplicantName: text(f.registered_name),
     BusinessName: text(f.trading_name || f.registered_name),
-    HomeProvince: text(f.ho_province),
-    HomeCity: text(f.ho_city),
+    HomeProvince: text(f.ppb_province),
+    HomeCity: text(f.ppb_city),
     Phone: text(f.main_contact_phone1),
     Email: text(f.main_contact_email),
     IndividualSituation: text(`Enterprise: ${f.enterprise_type}`),

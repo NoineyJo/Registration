@@ -152,30 +152,54 @@
           </div>
         </fieldset>
 
-        <!-- Head office -->
+        <!-- Principal place of business -->
         <fieldset class="card">
-          <legend>Head office details</legend>
-          <div class="grid">
-            <label>Section no.<input name="ho_section"></label>
-            <label>Lot no.<input name="ho_lot"></label>
-            <label class="span-2">Street / suburb / district <span class="req">*</span><input name="ho_street" required></label>
-            <label>P.O. Box<input name="ho_po_box"></label>
-            <label>City / post office <span class="req">*</span><input name="ho_city" required></label>
-            <label>Province / state<input name="ho_province" list="provinces"></label>
-            <label>Country <span class="req">*</span><input name="ho_country" list="countries" value="Papua New Guinea" required></label>
-            <label class="span-2">Care of (C/-)<input name="ho_care_of"></label>
+          <legend>Principal place of business</legend>
+          <p class="hint">Where the enterprise mainly operates. Choose the city or town: the district, province and country fill in by themselves.</p>
+          <div class="addr" id="ppb-addr">
+            <div class="addr-grid">
+              <label>Section No.<input name="ppb_section" data-a="section"></label>
+              <label>Lot No.<input name="ppb_lot" data-a="lot"></label>
+              <label class="row-start">Street<input name="ppb_street" data-a="street"></label>
+              <label>Suburb<input name="ppb_suburb" data-a="suburb"></label>
+              <p class="hint row-full">Give the street, the suburb, or both.</p>
+              <label class="row-start">City / town <span class="req">*</span><select name="ppb_city" data-a="city" required></select></label>
+              <label>Province <span class="req">*</span><input name="ppb_province" data-a="province" list="provinces" required></label>
+              <label data-a-wrap="district_sel">District <span class="req">*</span><select name="ppb_district" data-a="district_sel" required></select></label>
+              <label data-a-wrap="district_txt" hidden>District <span class="req">*</span><input name="ppb_district" data-a="district_txt" required></label>
+              <label>Country <span class="req">*</span><input name="ppb_country" data-a="country" list="countries" required></label>
+              <label class="row-start" data-a-wrap="city_other" hidden>City / town (not listed) <span class="req">*</span><input name="ppb_city_other" data-a="city_other" required></label>
+            </div>
           </div>
-          <h3 class="sub">Head office contact</h3>
           <div class="grid">
-            <label>Contact name<input name="ho_contact_name"></label>
-            <label>E-mail address<input type="email" name="ho_contact_email"></label>
+            <label>P.O. Box<input name="ppb_po_box"></label>
+            <label class="span-2">Care of (C/-)<input name="ppb_care_of"></label>
+          </div>
+          <h3 class="sub">Contact at the principal place of business</h3>
+          <div class="grid">
+            <label>Contact name<input name="ppb_contact_name"></label>
+            <label>E-mail address<input type="email" name="ppb_contact_email"></label>
             <label>Contact title
-              <select name="ho_contact_title" data-titles><option value="">Select…</option></select>
+              <select name="ppb_contact_title" data-titles><option value="">Select…</option></select>
             </label>
-            <label data-when="ho_contact_title=Other">Title (please specify) <span class="req">*</span><input name="ho_contact_title_other" required></label>
-            <label>Phone number 1<input type="tel" name="ho_contact_phone1"></label>
-            <label>Phone number 2<input type="tel" name="ho_contact_phone2"></label>
-            <label>Fax number<input type="tel" name="ho_contact_fax"></label>
+            <label data-when="ppb_contact_title=Other">Title (please specify) <span class="req">*</span><input name="ppb_contact_title_other" required></label>
+            <label>Phone number 1<input type="tel" name="ppb_contact_phone1"></label>
+            <label>Phone number 2<input type="tel" name="ppb_contact_phone2"></label>
+            <label>Fax number<input type="tel" name="ppb_contact_fax"></label>
+          </div>
+        </fieldset>
+
+        <!-- Additional places of business -->
+        <fieldset class="card">
+          <legend>Additional places of business <small>(if the enterprise operates in more than one location)</small></legend>
+          <fieldset class="inline">
+            <legend>Does the enterprise operate from any other location? <span class="req">*</span></legend>
+            <label><input type="radio" name="has_additional_places" value="No" required checked> No</label>
+            <label><input type="radio" name="has_additional_places" value="Yes"> Yes</label>
+          </fieldset>
+          <div data-when="has_additional_places=Yes">
+            <div id="places-list" class="people"></div>
+            <button class="btn btn-small" type="button" id="add-place">+ Add another place of business</button>
           </div>
         </fieldset>
 
