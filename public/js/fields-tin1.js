@@ -5,7 +5,7 @@
 
 import { POI, checkPoiRule, pngDate, META_FIELDS, FILE_FIELDS, AUDIT_FIELDS } from './fields.js';
 import { placeOf, PNG } from './png-places.js';
-import { groupsOf, classesOf } from './pngsic.js';
+import { activityNumber, pngsicCodeOf } from './pngsic.js';
 
 export const TIN1_FIELDS = [
   // Reason for completing this form
@@ -32,7 +32,7 @@ export const TIN1_FIELDS = [
   // Additional places of business
   'has_additional_places', 'additional_place_count', 'additional_places',
   // Enterprise activities
-  'main_activity', 'sub_activity', 'activity_class', 'number_of_employees',
+  'main_activity', 'sub_activity', 'pngsic_class', 'number_of_employees',
   // Investment licence
   'has_investment_licence', 'licence_number', 'licence_trade_type', 'licence_start_date', 'licence_end_date',
   // Bank information
@@ -78,7 +78,7 @@ export const CONTACT_TITLES = [
 ];
 // Major business activity categories: the major divisions of the PNG Standard
 // Industrial Classification (PNGSIC), as listed in "Major Business Activity Categories".
-export const BUSINESS_ACTIVITIES = [
+const ACTIVITY_NAMES = [
   'A - AGRICULTURE, HUNTING AND FORESTRY',
   'B - FISHING',
   'C - MINING AND QUARRYING',
@@ -97,9 +97,10 @@ export const BUSINESS_ACTIVITIES = [
   'P - PRIVATE HOUSEHOLDS WITH EMPLOYED PERSONS',
   'Q - EXTRA-TERRITORIAL ORGANIZATIONS AND BODIES',
 ];
-// Sub-activities come from PNGSIC Part II (js/pngsic.js): the 3-digit group,
-// then the 4-digit class.
-export { groupsOf, classesOf } from './pngsic.js';
+// Numbered 1000, 2000 … 17000 (IRC numbering) instead of the PNGSIC letters A … Q.
+export const BUSINESS_ACTIVITIES = ACTIVITY_NAMES.map((a) => `${activityNumber(a[0])} - ${a.slice(4)}`);
+// Sub-activities come from PNGSIC Part II (js/pngsic.js), numbered under each business activity.
+export { subActivitiesOf } from './pngsic.js';
 
 export const LICENCE_TRADE_TYPES = ['Gas', 'Mining - Non-Precious Metals', 'Mining - Precious Metals', 'Oil'];
 export const AGENT_TAX_TYPES = ['Income Tax', 'G.S.T.', 'Salary or Wages Tax', 'Other'];
@@ -363,10 +364,10 @@ export function validateTin1(input) {
   f.additional_place_count = String(places.length);
 
   if (!BUSINESS_ACTIVITIES.includes(f.main_activity)) errors.push('Choose the business activity from the list.');
-  else if (!groupsOf(f.main_activity).some((d) => d.groups.includes(f.sub_activity))) {
-    errors.push('Choose the sub-activity (3 digits) from the list for the business activity chosen.');
-  } else if (!classesOf(f.sub_activity).includes(f.activity_class)) {
-    errors.push('Choose the sub-activity (4 digits) from the list for the 3-digit sub-activity chosen.');
+  else {
+    // The official PNGSIC class is worked out here, never taken from the browser.
+    f.pngsic_class = pngsicCodeOf(f.main_activity, f.sub_activity);
+    if (!f.pngsic_class) errors.push('Choose the sub-activity from the list for the business activity chosen.');
   }
   if (!/^\d{1,7}$/.test(f.number_of_employees)) errors.push('Number of employees must be a whole number (0 or more).');
 

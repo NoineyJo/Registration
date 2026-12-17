@@ -71,7 +71,7 @@ const TIN1_LABELS = {
   ppb_contact_same: 'Contact is the same as the main contact', ppb_po_box: 'P.O. Box', ppb_care_of: 'Care of (C/-)',
   has_additional_places: 'Has additional places of business', additional_place_count: 'Additional places of business listed',
   additional_places: 'Additional places of business (name | Section No. | Lot No. | street | suburb | city | district | province | country)',
-  main_activity: 'Business activity', sub_activity: 'Sub-activity (3 digits)', activity_class: 'Sub-activity (4 digits)',
+  main_activity: 'Business activity', sub_activity: 'Sub-activity', pngsic_class: 'PNGSIC class (official code)',
   number_of_employees: 'Number of employees', has_investment_licence: 'Holds an investment licence',
   public_company: 'Publicly traded company', shareholder_count: 'Shareholders / partners / trustees listed',
   shareholders: 'Shareholders / partners / trustees (surname or trading name | given or registered name | shares | % | TIN)',

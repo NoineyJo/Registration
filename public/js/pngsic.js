@@ -624,23 +624,41 @@ export const PNGSIC = {};
   }
 }
 
-const label = (x) => `${x.code} - ${x.title}`;
+// ---------- IRC numbering (17 Dec 2026) ----------
+// Business activities are numbered 1000, 2000 … 17000 (A = 1000, B = 2000 …).
+// Sub-activities are the PNGSIC 4-digit classes, numbered in order within each
+// business activity; the first digit is the first digit of the business activity
+// number: under 1000 → 1001, 1002 …; under 4000 → 4001 …; under 10000 → 1001 ….
+// The official PNGSIC class code is kept alongside (pngsicCodeOf) for officers.
 
-// The 3-digit groups for a business activity ("I - TRANSPORT…" or "I"),
-// grouped by 2-digit division: [{ division: "60 - …", groups: ["602 - …", …] }]
-export function groupsOf(activity) {
-  const d = PNGSIC[String(activity || '').charAt(0)];
-  return d ? d.divisions.map((v) => ({ division: label(v), groups: v.groups.map(label) })) : [];
+export const LETTERS = Object.keys(PNGSIC); // A … Q
+
+export function activityNumber(letter) { return (LETTERS.indexOf(letter) + 1) * 1000; }
+function letterOfActivity(activity) {
+  const n = parseInt(String(activity || ''), 10);
+  return n && n % 1000 === 0 ? LETTERS[n / 1000 - 1] : undefined;
 }
 
-// The 4-digit classes for a group ("602 - Transport via motor vehicles" or "602").
-export function classesOf(group) {
-  const code = String(group || '').split(' ')[0];
-  for (const d of Object.values(PNGSIC)) {
-    for (const v of d.divisions) {
-      const g = v.groups.find((x) => x.code === code);
-      if (g) return g.classes.map(label);
-    }
+// [{ division, items: [{ code, title, pngsic, label }] }] for a business activity ("4000 - MANUFACTURING").
+export function subActivitiesOf(activity) {
+  const letter = letterOfActivity(activity);
+  if (!letter) return [];
+  const first = String(activityNumber(letter))[0];
+  let k = 0;
+  return PNGSIC[letter].divisions.map((v) => ({
+    division: v.title,
+    items: v.groups.flatMap((g) => g.classes).map((c) => {
+      const code = first + String(++k).padStart(3, '0');
+      return { code, title: c.title, pngsic: c.code, label: `${code} - ${c.title}` };
+    }),
+  }));
+}
+
+// The official PNGSIC 4-digit class for a chosen sub-activity, or '' if it doesn't belong.
+export function pngsicCodeOf(activity, subActivity) {
+  for (const d of subActivitiesOf(activity)) {
+    const hit = d.items.find((i) => i.label === subActivity);
+    if (hit) return hit.pngsic;
   }
-  return [];
+  return '';
 }
