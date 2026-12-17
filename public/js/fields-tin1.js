@@ -188,7 +188,7 @@ export const DOC_GROUPS = {
   entity: { label: 'Enterprise document', short: 'ENT', types: ENTITY_DOCS },
   person: { label: 'Authorised person\'s ID', short: 'AUTH', types: [...POI.A, ...POI.B, ...POI.C, ...POI.PHOTO] },
   official: { label: 'Directors / owners', short: 'OFF', types: OFFICIAL_DOCS },
-  other: { label: 'Other', short: 'OTH', types: ['Bank account details (additional accounts)', 'Shareholder / director list (extra names)', 'Other supporting document'] },
+  other: { label: 'Other', short: 'OTH', types: ['Authorisation Letter stamped with Common Seal of Organisation', 'Bank account details (additional accounts)', 'Shareholder / director list (extra names)', 'Other supporting document'] },
 };
 
 export function docKey(group, type) { return `${group}::${type}`; }

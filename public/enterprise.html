@@ -301,7 +301,7 @@
             <label><input type="checkbox" name="auth_id_types" value="nid"> National ID card</label>
             <label><input type="checkbox" name="auth_id_types" value="dl"> Driver's licence</label>
             <label><input type="checkbox" name="auth_id_types" value="bc"> Birth certificate</label>
-            <label><input type="checkbox" name="auth_id_types" value="other"> Other document</label>
+            <label><input type="checkbox" name="auth_id_types" value="other"> Other document (Authorisation Letter stamped with Common Seal of Organisation)</label>
           </fieldset>
           <p class="error" id="id-error" hidden>Tick at least one type of identification and enter its number.</p>
           <div data-when="auth_id_types=passport"><div class="grid">
@@ -322,8 +322,8 @@
             <label>Place of issuance<input name="auth_bc_place_of_issue"></label>
           </div></div>
           <div data-when="auth_id_types=other"><div class="grid">
-            <label>Document type <span class="req">*</span><input name="auth_other_doc_type" required></label>
-            <label>Document number <span class="req">*</span><input name="auth_other_doc_number" required></label>
+            <label>Document type <span class="req">*</span><input name="auth_other_doc_type" required value="Authorisation Letter stamped with Common Seal of Organisation"></label>
+            <label>Document number or reference <span class="req">*</span><input name="auth_other_doc_number" required placeholder="e.g. letter reference or date"></label>
           </div></div>
         </fieldset>
 
