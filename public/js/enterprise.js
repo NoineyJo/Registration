@@ -7,7 +7,7 @@
 import { POI, makeReference, storedDocName, pngDate } from './fields.js';
 import {
   TIN1_FORM_TYPE, TIN1_REASONS, ENTERPRISE_TYPES, AUTHORISED_ROLES, CONTACT_TITLES, LICENCE_TRADE_TYPES,
-  AGENT_TAX_TYPES, BUSINESS_ACTIVITIES, subActivitiesOf, REQUIRED_ENTITY_DOCS, DOC_GROUPS, OFFICIAL_DOCS, acceptedEntityDocs, roleAllowed, ownersLabel,
+  AGENT_TAX_TYPES, BUSINESS_ACTIVITIES, groupsOf, classesOf, REQUIRED_ENTITY_DOCS, DOC_GROUPS, OFFICIAL_DOCS, acceptedEntityDocs, roleAllowed, ownersLabel,
   needsExtract, needsCertificate, docKey, parseDocKey, docLabel, docShortName, checkTin1Documents,
   validateTin1, packRows, SHAREHOLDER_COLS, DIRECTOR_COLS, MAX_PEOPLE, PLACE_COLS, MAX_PLACES,
 } from './fields-tin1.js';
@@ -146,16 +146,28 @@ form.addEventListener('input', () => {
   $('#ppb-same-note').textContent = n ? `The main contact's details (${n}) will be used.` : "The main contact's details will be used.";
 });
 
-// Sub-activity: the sub-major groups of the business activity chosen.
-function fillSubActivities() {
-  const sel = $('#sub-activity');
-  const list = subActivitiesOf(form.elements.main_activity.value);
+// Sub-activities (PNGSIC Part II): business activity (letter) → group (3 digits,
+// listed under its 2-digit division) → class (4 digits).
+function fillClasses() {
+  const sel = $('#activity-class');
+  const list = classesOf(form.elements.sub_activity.value);
   const keep = sel.value;
-  sel.innerHTML = !list.length ? opt('', 'Select the business activity first…')
-    : (list.length > 1 ? opt('', 'Select sub-activity…') : '') + list.map((t) => opt(t, t, t === keep)).join('');
+  sel.innerHTML = !list.length ? opt('', 'Select the 3-digit sub-activity first…')
+    : (list.length > 1 ? opt('', 'Select sub-activity (4 digits)…') : '') + list.map((t) => opt(t, t, t === keep)).join('');
 }
-form.elements.main_activity.addEventListener('change', fillSubActivities);
-fillSubActivities();
+function fillGroups() {
+  const sel = $('#sub-activity');
+  const divs = groupsOf(form.elements.main_activity.value);
+  const keep = sel.value;
+  const n = divs.reduce((k, d) => k + d.groups.length, 0);
+  sel.innerHTML = !n ? opt('', 'Select the business activity first…')
+    : (n > 1 ? opt('', 'Select sub-activity (3 digits)…') : '') + divs.map((d) =>
+      `<optgroup label="${esc(d.division)}">${d.groups.map((g) => opt(g, g, g === keep)).join('')}</optgroup>`).join('');
+  fillClasses();
+}
+form.elements.main_activity.addEventListener('change', fillGroups);
+form.elements.sub_activity.addEventListener('change', fillClasses);
+fillGroups();
 
 // The main contact is usually the authorised person: copy name and role until edited.
 const touched = new Set();

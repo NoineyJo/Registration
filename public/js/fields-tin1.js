@@ -5,6 +5,7 @@
 
 import { POI, checkPoiRule, pngDate, META_FIELDS, FILE_FIELDS, AUDIT_FIELDS } from './fields.js';
 import { placeOf, PNG } from './png-places.js';
+import { groupsOf, classesOf } from './pngsic.js';
 
 export const TIN1_FIELDS = [
   // Reason for completing this form
@@ -31,7 +32,7 @@ export const TIN1_FIELDS = [
   // Additional places of business
   'has_additional_places', 'additional_place_count', 'additional_places',
   // Enterprise activities
-  'main_activity', 'sub_activity', 'number_of_employees',
+  'main_activity', 'sub_activity', 'activity_class', 'number_of_employees',
   // Investment licence
   'has_investment_licence', 'licence_number', 'licence_trade_type', 'licence_start_date', 'licence_end_date',
   // Bank information
@@ -96,50 +97,9 @@ export const BUSINESS_ACTIVITIES = [
   'P - PRIVATE HOUSEHOLDS WITH EMPLOYED PERSONS',
   'Q - EXTRA-TERRITORIAL ORGANIZATIONS AND BODIES',
 ];
-// Sub-major groups (2-digit divisions) of each category, from PNGSIC-2000 Part I
-// "Broad structure by major divisions and sub-major groups" (spelling corrected).
-export const SUB_ACTIVITIES = {
-  A: ['01 - AGRICULTURE, HUNTING AND RELATED SERVICE ACTIVITIES', '02 - FORESTRY, LOGGING AND RELATED SERVICE ACTIVITIES'],
-  B: ['05 - AQUATIC'],
-  C: ['10 - MINING OF COAL', '11 - EXTRACTION OF CRUDE PETROLEUM AND NATURAL GAS AND RELATED SERVICES',
-    '12 - MINING OF URANIUM AND THORIUM ORES', '13 - MINING OF METALS', '14 - OTHER MINING AND QUARRYING'],
-  D: ['15 - MANUFACTURE OF FOOD PRODUCTS AND BEVERAGES', '16 - MANUFACTURE OF TOBACCO PRODUCTS',
-    '17 - MANUFACTURE OF TEXTILES', '18 - MANUFACTURE OF WEARING APPAREL, DRESSING AND DYEING OF FUR',
-    '19 - TANNING AND DRESSING OF LEATHER, MANUFACTURE OF LUGGAGE, HANDBAGS, SADDLERY, HARNESS AND FOOTWEAR',
-    '20 - MANUFACTURE OF WOOD AND OF PRODUCTS OF WOOD AND CORK, EXCEPT FURNITURE; MANUFACTURE OF ARTICLES OF STRAW AND PLAITING MATERIALS',
-    '21 - MANUFACTURE OF PAPER AND PAPER PRODUCTS', '22 - PUBLISHING, PRINTING AND REPRODUCTION OF RECORDED MEDIA',
-    '23 - MANUFACTURE OF COKE, REFINED PETROLEUM PRODUCTS AND NUCLEAR FUEL', '24 - MANUFACTURE OF CHEMICALS AND CHEMICAL PRODUCTS',
-    '25 - MANUFACTURE OF RUBBER AND PLASTICS', '26 - MANUFACTURE OF OTHER NON-METALLIC MINERAL PRODUCTS',
-    '27 - MANUFACTURE OF BASIC METALS', '28 - MANUFACTURE OF FABRICATED METAL PRODUCTS, EXCEPT MACHINERY AND EQUIPMENT',
-    '29 - MANUFACTURE OF MACHINERY AND EQUIPMENT N.E.C.', '30 - MANUFACTURE OF OFFICE, ACCOUNTING AND COMPUTING MACHINERY',
-    '31 - MANUFACTURE OF ELECTRICAL MACHINERY AND APPARATUS N.E.C.',
-    '32 - MANUFACTURE OF RADIO, TELEVISION AND COMMUNICATION EQUIPMENT AND APPARATUS',
-    '33 - MANUFACTURE OF MEDICAL, PRECISION AND OPTICAL INSTRUMENTS, WATCHES AND CLOCKS',
-    '34 - MANUFACTURE OF MOTOR VEHICLES, TRAILERS AND SEMI-TRAILERS', '35 - MANUFACTURE OF OTHER TRANSPORT EQUIPMENT',
-    '36 - MANUFACTURE OF FURNITURE; MANUFACTURING N.E.C.', '37 - RECYCLING'],
-  E: ['40 - ELECTRICITY, GAS, STEAM AND HOT WATER SUPPLY', '41 - COLLECTION, PURIFICATION AND DISTRIBUTION OF WATER'],
-  F: ['45 - CONSTRUCTION'],
-  G: ['50 - SALE, MAINTENANCE AND REPAIR OF MOTOR VEHICLES AND MOTORCYCLES; RETAIL SALE OF AUTOMOTIVE FUEL',
-    '51 - WHOLESALE TRADE AND COMMISSION TRADE, EXCEPT OF MOTOR VEHICLES AND MOTORCYCLES',
-    '52 - RETAIL TRADE, EXCEPT OF MOTOR VEHICLES AND MOTORCYCLES; REPAIR OF PERSONAL AND HOUSEHOLD GOODS'],
-  H: ['55 - HOTELS AND RESTAURANTS'],
-  I: ['60 - LAND TRANSPORT; TRANSPORT VIA PIPELINES', '61 - WATER TRANSPORT', '62 - AIR TRANSPORT',
-    '63 - SUPPORTING AND AUXILIARY TRANSPORT ACTIVITIES; ACTIVITIES OF TRAVEL AGENTS', '64 - POST AND TELECOMMUNICATIONS'],
-  J: ['65 - FINANCIAL INTERMEDIATION, EXCEPT INSURANCE AND PENSION FUNDING',
-    '66 - INSURANCE AND PENSION FUNDING, EXCEPT COMPULSORY SOCIAL SECURITY', '67 - ACTIVITIES AUXILIARY TO FINANCIAL INTERMEDIATION'],
-  K: ['70 - REAL ESTATE ACTIVITIES',
-    '71 - RENTING OF MACHINERY AND EQUIPMENT WITHOUT OPERATOR AND OF PERSONAL AND HOUSEHOLD GOODS',
-    '72 - COMPUTER AND RELATED ACTIVITIES', '73 - RESEARCH AND DEVELOPMENT', '74 - OTHER BUSINESS ACTIVITIES'],
-  L: ['75 - PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY'],
-  M: ['80 - EDUCATION'],
-  N: ['85 - HEALTH AND SOCIAL WORK'],
-  O: ['90 - SEWAGE AND REFUSE DISPOSAL, SANITATION AND SIMILAR ACTIVITIES', '91 - ACTIVITIES OF MEMBERSHIP ORGANIZATIONS N.E.C.',
-    '92 - RECREATIONAL, CULTURAL AND SPORTING ACTIVITIES', '93 - OTHER SERVICES'],
-  P: ['95 - PRIVATE HOUSEHOLDS WITH EMPLOYED PERSONS'],
-  Q: ['99 - EXTRA-TERRITORIAL ORGANIZATIONS AND BODIES'],
-};
-// The sub-activities for a business activity ("I - TRANSPORT…" → the I list).
-export function subActivitiesOf(activity) { return SUB_ACTIVITIES[String(activity || '').charAt(0)] || []; }
+// Sub-activities come from PNGSIC Part II (js/pngsic.js): the 3-digit group,
+// then the 4-digit class.
+export { groupsOf, classesOf } from './pngsic.js';
 
 export const LICENCE_TRADE_TYPES = ['Gas', 'Mining - Non-Precious Metals', 'Mining - Precious Metals', 'Oil'];
 export const AGENT_TAX_TYPES = ['Income Tax', 'G.S.T.', 'Salary or Wages Tax', 'Other'];
@@ -403,7 +363,11 @@ export function validateTin1(input) {
   f.additional_place_count = String(places.length);
 
   if (!BUSINESS_ACTIVITIES.includes(f.main_activity)) errors.push('Choose the business activity from the list.');
-  else if (!subActivitiesOf(f.main_activity).includes(f.sub_activity)) errors.push('Choose the sub-activity from the list for the business activity chosen.');
+  else if (!groupsOf(f.main_activity).some((d) => d.groups.includes(f.sub_activity))) {
+    errors.push('Choose the sub-activity (3 digits) from the list for the business activity chosen.');
+  } else if (!classesOf(f.sub_activity).includes(f.activity_class)) {
+    errors.push('Choose the sub-activity (4 digits) from the list for the 3-digit sub-activity chosen.');
+  }
   if (!/^\d{1,7}$/.test(f.number_of_employees)) errors.push('Number of employees must be a whole number (0 or more).');
 
   if (f.has_investment_licence === 'Yes') {
