@@ -155,25 +155,22 @@
         <!-- Principal place of business -->
         <fieldset class="card">
           <legend>Principal place of business</legend>
-          <p class="hint">Where the enterprise mainly operates. Choose the city or town: the district, province and country fill in by themselves.</p>
+          <p class="hint">Where the enterprise mainly operates. Give the street, the suburb, or both. Choose the city or town: the district, province and country fill in by themselves.</p>
           <div class="addr" id="ppb-addr">
             <div class="addr-grid">
               <label>Section No.<input name="ppb_section" data-a="section"></label>
               <label>Lot No.<input name="ppb_lot" data-a="lot"></label>
-              <label class="row-start">Street<input name="ppb_street" data-a="street"></label>
-              <label>Suburb<input name="ppb_suburb" data-a="suburb"></label>
-              <p class="hint row-full">Give the street, the suburb, or both.</p>
-              <label class="row-start">City / town <span class="req">*</span><select name="ppb_city" data-a="city" required></select></label>
-              <label>Province <span class="req">*</span><input name="ppb_province" data-a="province" list="provinces" required></label>
+              <label>Street<input name="ppb_street" data-a="street"></label>
+              <label class="row-start">Suburb<input name="ppb_suburb" data-a="suburb"></label>
               <label data-a-wrap="district_sel">District <span class="req">*</span><select name="ppb_district" data-a="district_sel" required></select></label>
               <label data-a-wrap="district_txt" hidden>District <span class="req">*</span><input name="ppb_district" data-a="district_txt" required></label>
-              <label>Country <span class="req">*</span><input name="ppb_country" data-a="country" list="countries" required></label>
+              <label>City / town <span class="req">*</span><select name="ppb_city" data-a="city" required></select></label>
               <label class="row-start" data-a-wrap="city_other" hidden>City / town (not listed) <span class="req">*</span><input name="ppb_city_other" data-a="city_other" required></label>
+              <label class="row-start">Province <span class="req">*</span><input name="ppb_province" data-a="province" list="provinces" required></label>
+              <label>Country <span class="req">*</span><input name="ppb_country" data-a="country" list="countries" required></label>
+              <label class="row-start">P.O. Box<input name="ppb_po_box"></label>
+              <label>Care of (C/-)<input name="ppb_care_of"></label>
             </div>
-          </div>
-          <div class="grid">
-            <label>P.O. Box<input name="ppb_po_box"></label>
-            <label class="span-2">Care of (C/-)<input name="ppb_care_of"></label>
           </div>
           <h3 class="sub">Contact at the principal place of business</h3>
           <div class="grid">

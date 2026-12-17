@@ -267,14 +267,14 @@ const PLACE_HTML = `
     <label class="row-full">Name or description <small>(e.g. Lae branch, warehouse)</small><input data-a="name"></label>
     <label class="row-start">Section No.<input data-a="section"></label>
     <label>Lot No.<input data-a="lot"></label>
-    <label class="row-start">Street<input data-a="street"></label>
-    <label>Suburb<input data-a="suburb"></label>
-    <label class="row-start">City / town <span class="req">*</span><select data-a="city" required></select></label>
-    <label>Province <span class="req">*</span><input data-a="province" list="provinces" required></label>
+    <label>Street<input data-a="street"></label>
+    <label class="row-start">Suburb<input data-a="suburb"></label>
     <label data-a-wrap="district_sel">District <span class="req">*</span><select data-a="district_sel" required></select></label>
     <label data-a-wrap="district_txt" hidden>District <span class="req">*</span><input data-a="district_txt" required></label>
-    <label>Country <span class="req">*</span><input data-a="country" list="countries" required></label>
+    <label>City / town <span class="req">*</span><select data-a="city" required></select></label>
     <label class="row-start" data-a-wrap="city_other" hidden>City / town (not listed) <span class="req">*</span><input data-a="city_other" required></label>
+    <label class="row-start">Province <span class="req">*</span><input data-a="province" list="provinces" required></label>
+    <label>Country <span class="req">*</span><input data-a="country" list="countries" required></label>
   </div>`;
 
 function renumberPlaces() {

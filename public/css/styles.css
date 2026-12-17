@@ -224,9 +224,7 @@ dd.pre { white-space: pre-line; }
 @media (max-width: 640px) { .person-row label { flex-basis: 100%; } }
 .place { background: #fafbfc; margin: 0; }
 .place .toolbar { margin-bottom: 6px; }
-.addr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 18px; }
+.addr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; }
 .addr-grid .row-start { grid-column-start: 1; }
 .addr-grid .row-full { grid-column: 1 / -1; }
-.addr-grid .hint { margin: -6px 0 0; }
-@media (max-width: 700px) { .addr-grid { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 460px) { .addr-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .addr-grid { grid-template-columns: 1fr; } .addr-grid .row-start { grid-column-start: auto; } }
