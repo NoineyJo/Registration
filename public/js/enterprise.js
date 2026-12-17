@@ -96,9 +96,9 @@ const form = $('#tin1-form');
 // shown on the section they belong to (e.g. a missing director TIN on
 // "Owners & directors"), not only at the end. Anything else is shown at the end.
 const SECTION_RULES = {
-  'Contacts & tax agent': /^(Main contact|Second contact|The main contact|Tax agent)/,
-  'Places of business': /^(Principal place of business|Additional place|Add the additional places|List at most \d+ additional)/,
-  'Activities & bank': /^(Choose the (business activity|sub-activity|investment)|Number of employees|Investment licence|Bank)/,
+  'Contacts': /^(Main contact|Second contact|The main contact|Tax agent)/,
+  'Locations': /^(Principal place of business|Additional place|Add the additional places|List at most \d+ additional)/,
+  'Activities': /^(Choose the (business activity|sub-activity|investment)|Number of employees|Investment licence|Bank)/,
   'Owners & directors': /^(Director |For director |Give the surname and given names of every director|List the |The TIN for |% ownership|Number of shares|The % ownership|List at most \d+ people)/,
   'Authorised person': /^(The authorised person (must be|cannot)|Name of the authorised|Give at least one identification|Type of the other identification)/,
 };

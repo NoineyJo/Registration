@@ -41,12 +41,12 @@ export function initFormPages(form, { onBackFromFirst, checkSection = () => null
   const errorBox = form.querySelector('#form-error');
 
   function render() {
-    nav.innerHTML = `<p class="form-pages-count">Section ${current + 1} of ${pages.length}</p>
-      <div class="form-pages-bar"><span style="width:${((current + 1) / pages.length) * 100}%"></span></div>
-      <ol>${pages.map((p, i) => `<li class="${i === current ? 'active' : i <= furthest ? 'visited' : ''}">
-        ${i <= furthest && i !== current
-          ? `<button type="button" data-page-go="${i}"><span>${i + 1}</span> ${esc(p.title)}</button>`
-          : `<span class="pg"${i === current ? ' aria-current="step"' : ''}><span>${i + 1}</span> ${esc(p.title)}</span>`}</li>`).join('')}</ol>`;
+    // Folder-style tabs: the current section is highlighted; sections already
+    // reached can be clicked; later ones are greyed until the taxpayer gets there.
+    nav.innerHTML = `<div class="form-tabs" role="tablist">${pages.map((p, i) => `<button type="button" role="tab"
+        class="form-tab${i === current ? ' active' : ''}" data-page-go="${i}"
+        aria-selected="${i === current}"${i > furthest ? ' disabled title="Complete the earlier sections first"' : ''}>${esc(p.title)}</button>`).join('')}</div>`;
+    nav.querySelector('.form-tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     pages.forEach((p, i) => p.sets.forEach((fs) => { fs.hidden = i !== current; }));
     actions.querySelector('.pager-count').textContent = `${current + 1} / ${pages.length}`;
     nextBtn.textContent = current === pages.length - 1 ? nextLabel : 'Next →';
@@ -101,7 +101,7 @@ export function initFormPages(form, { onBackFromFirst, checkSection = () => null
   prevBtn.addEventListener('click', () => (current === 0 ? onBackFromFirst?.() : go(current - 1)));
   nav.addEventListener('click', (e) => {
     const b = e.target.closest('[data-page-go]');
-    if (b) go(Number(b.dataset.pageGo));
+    if (b && !b.disabled && Number(b.dataset.pageGo) !== current) go(Number(b.dataset.pageGo));
   });
   // Enter in a text box moves to the next section instead of submitting early.
   form.addEventListener('submit', (e) => {

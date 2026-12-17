@@ -246,26 +246,22 @@ fieldset.greyed > :not(legend):not(.greyed-note) { opacity: .45; pointer-events:
 .director-note { background: #fdf3dc; border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0 14px; }
 .director-note p { margin: 4px 0; }
 
-/* Long forms shown one section at a time (js/form-pages.js) */
-.form-pages { margin: 0 0 14px; }
-.form-pages-count { margin: 0 0 6px; font-weight: 600; color: var(--accent-ink); font-size: .92rem; }
-.form-pages-bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
-.form-pages-bar span { display: block; height: 100%; background: var(--accent); transition: width .2s; }
-.form-pages ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.form-pages li > * { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .85rem; padding: 4px 10px 4px 4px;
-  border-radius: 999px; border: 1px solid var(--line); background: #fff; color: #667; }
-.form-pages li > * > span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--line); font-size: .78rem; font-weight: 700; }
-.form-pages li.visited > button { cursor: pointer; color: var(--ink); border-color: var(--accent); }
-.form-pages li.visited > button > span { background: #fdf3dc; color: var(--accent-ink); }
-.form-pages li.visited > button:hover { background: #fdf3dc; }
-.form-pages li.active > * { color: var(--ink); font-weight: 700; border-color: var(--accent); background: #fdf3dc; }
-.form-pages li.active > * > span { background: var(--accent); color: #fff; }
+/* Long forms shown one section at a time (js/form-pages.js): folder tabs */
+.form-pages { margin: 0 0 16px; }
+.form-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; gap: 2px; border-bottom: 2px solid #6b0f2a; padding: 0 2px; }
+.form-tab { font: inherit; font-weight: 700; font-size: .88rem; padding: 9px 10px; margin-bottom: -2px; flex: 0 0 auto;
+  border: 1px solid #b5b5b5; border-bottom: 0; border-radius: 4px 4px 0 0; background: #c4c4c4; color: #111;
+  cursor: pointer; white-space: nowrap; }
+.form-tab:hover:not(:disabled):not(.active) { background: #b0b0b0; }
+.form-tab.active { background: #6b0f2a; border-color: #6b0f2a; color: #fff; cursor: default; }
+.form-tab:disabled { background: #e2e2e2; border-color: #d2d2d2; color: #8a8a8a; cursor: not-allowed; font-weight: 600; }
+.form-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; position: sticky; bottom: 0;
   background: rgba(255,255,255,.96); border-top: 1px solid var(--line); padding: 12px 0; margin-top: 8px; z-index: 5; }
 .pager .btn { min-width: 120px; }
 .pager-count { color: #667; font-size: .9rem; }
 @media (max-width: 640px) {
-  .form-pages ol { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
-  .form-pages li > * { white-space: nowrap; }
+  .form-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .form-tab { padding: 8px 12px; font-size: .9rem; }
   .pager .btn { min-width: 0; flex: 1; }
 }
