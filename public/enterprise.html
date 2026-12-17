@@ -224,8 +224,9 @@
         </fieldset>
 
         <!-- Investment licence -->
-        <fieldset class="card">
+        <fieldset class="card" id="licence-box">
           <legend>Investment licences <small>(extractive industries only)</small></legend>
+          <p class="greyed-note" id="licence-note">Available only when the business activity is <strong>C - Mining and quarrying</strong> (extractive industries).</p>
           <fieldset class="inline">
             <legend>Does the enterprise hold an investment licence (e.g. from the MRA)?</legend>
             <label><input type="radio" name="has_investment_licence" value="No" checked> No</label>
@@ -245,24 +246,18 @@
         </fieldset>
 
         <!-- Bank -->
-        <fieldset class="card">
+        <fieldset class="card" id="bank-box">
           <legend>Bank information</legend>
-          <fieldset class="inline">
-            <legend>Does the enterprise hold a bank account? <span class="req">*</span></legend>
-            <label><input type="radio" name="has_bank_account" value="Yes" required> Yes</label>
-            <label><input type="radio" name="has_bank_account" value="No"> No</label>
-          </fieldset>
-          <div data-when="has_bank_account=Yes">
-            <p class="hint">Give the main account here. Upload the details of any other accounts in the documents step.</p>
-            <div class="grid">
-              <label>Account name <span class="req">*</span><input name="bank_account_name" required></label>
-              <label>Account number <span class="req">*</span><input name="bank_account_number" required inputmode="numeric"></label>
-              <label>Bank <span class="req">*</span><input name="bank_name" list="banks" required></label>
-              <label>Branch<input name="bank_branch" placeholder="e.g. Waigani"></label>
-              <label class="span-2">Branch address<input name="bank_address"></label>
-              <label>City / post office<input name="bank_city"></label>
-              <label>Province<input name="bank_province" list="provinces"></label>
-            </div>
+          <p class="greyed-note" id="bank-note">Not needed when registering a new enterprise. Bank details are required when changing details, closing a file or asking for a re-print.</p>
+          <p class="hint">Give the enterprise's main account. Upload the details of any other accounts in the documents step.</p>
+          <div class="grid">
+            <label>Account name <span class="req">*</span><input name="bank_account_name" required></label>
+            <label>Account number <span class="req">*</span><input name="bank_account_number" required inputmode="numeric"></label>
+            <label>Bank <span class="req">*</span><input name="bank_name" list="banks" required></label>
+            <label>Branch<input name="bank_branch" placeholder="e.g. Waigani"></label>
+            <label class="span-2">Branch address<input name="bank_address"></label>
+            <label>City / post office<input name="bank_city"></label>
+            <label>Province<input name="bank_province" list="provinces"></label>
           </div>
         </fieldset>
 

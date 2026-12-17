@@ -230,3 +230,7 @@ dd.pre { white-space: pre-line; }
 @media (max-width: 600px) { .addr-grid { grid-template-columns: 1fr; } .addr-grid .row-start { grid-column-start: auto; } }
 .contact-postal { margin-top: 14px; }
 .grid .span-all { grid-column: 1 / -1; }
+/* Sections switched off by an earlier answer */
+fieldset.greyed { background: #f3f4f6; }
+fieldset.greyed > :not(legend):not(.greyed-note) { opacity: .45; pointer-events: none; }
+.greyed-note { background: #fff; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 6px; font-size: .9rem; margin: 0 0 12px; }

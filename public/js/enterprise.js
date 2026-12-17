@@ -101,7 +101,13 @@ function fieldValue(name) {
 
 // data-when="field=value" shows a block when the field has that value,
 // data-when="field!=value" when it doesn't. Hidden inputs are disabled.
+// Investment licences: only for extractive industries (business activity C).
+const isExtractive = () => form.elements.main_activity.value.startsWith('C');
+// Bank information: not needed for a new registration, required otherwise.
+const isNewRegistration = () => fieldValue('reason')[0] === TIN1_REASONS[0];
+
 function applyConditions() {
+  if (!isExtractive()) $('input[name="has_investment_licence"][value="No"]', form).checked = true;
   $$('[data-when]', form).forEach((el) => {
     const m = el.dataset.when.match(/^([^!=]+)(!?=)(.*)$/);
     const has = fieldValue(m[1]).includes(m[3]);
@@ -131,6 +137,12 @@ function applyConditions() {
     if (inp.closest('.people, .addr')) return; // managed by their own code
     inp.disabled = !!inp.closest('[data-when][hidden]');
   });
+  // Greyed-out sections: shown but switched off.
+  for (const [box, off] of [['#licence-box', !isExtractive()], ['#bank-box', isNewRegistration()]]) {
+    $(box).classList.toggle('greyed', off);
+    $(`${box} .greyed-note`).hidden = !off;
+    if (off) $$('input, select, textarea', $(box)).forEach((inp) => { inp.disabled = true; });
+  }
 }
 form.addEventListener('change', (e) => {
   if (e.target.name === 'enterprise_type') fillRoles();

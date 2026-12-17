@@ -370,12 +370,22 @@ export function validateTin1(input) {
   }
   if (!/^\d{1,7}$/.test(f.number_of_employees)) errors.push('Number of employees must be a whole number (0 or more).');
 
+  // Investment licences: extractive industries (business activity C) only.
+  if (!f.main_activity.startsWith('C')) f.has_investment_licence = 'No';
   if (f.has_investment_licence === 'Yes') {
     need('licence_number', 'Investment licence number');
     if (!LICENCE_TRADE_TYPES.includes(f.licence_trade_type)) errors.push('Choose the investment licence trade type.');
+  } else {
+    f.has_investment_licence = 'No';
+    for (const k of ['licence_number', 'licence_trade_type', 'licence_start_date', 'licence_end_date']) f[k] = '';
   }
-  need('has_bank_account', 'Bank account (Yes or No)');
-  if (f.has_bank_account === 'Yes') {
+  // Bank information: not collected for a new registration; required for the other reasons.
+  const BANK = ['bank_account_name', 'bank_account_number', 'bank_name', 'bank_branch', 'bank_address', 'bank_city', 'bank_province'];
+  if (f.reason === TIN1_REASONS[0]) {
+    f.has_bank_account = '';
+    for (const k of BANK) f[k] = '';
+  } else {
+    f.has_bank_account = 'Yes';
     need('bank_account_name', 'Bank account name');
     need('bank_account_number', 'Bank account number');
     need('bank_name', 'Bank');
