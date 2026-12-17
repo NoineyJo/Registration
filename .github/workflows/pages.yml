@@ -44,6 +44,10 @@ jobs:
               "// Written by the deploy workflow from the repository settings.\nexport const CONFIG = " + JSON.stringify(cfg, null, 2) + ";\n");
             console.log("Register flow:", cfg.registerFlowUrl ? "set" : "not set", "| SharePoint site:", cfg.sharePointSiteUrl || "not set");
           '
+      # Cache busting: add ?v=<commit> to every script, stylesheet and module
+      # import, so testers see each change straight away (scripts/stamp-version.mjs).
+      - name: Stamp file versions
+        run: node scripts/stamp-version.mjs "${GITHUB_SHA::8}" public
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
