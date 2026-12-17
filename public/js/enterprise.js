@@ -30,9 +30,9 @@ const modeReady = siteMode().then((m) => {
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_DOCS = 12;
 const OK_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
-const STEP_ORDER = ['form', 'documents', 'selfie', 'done'];
+const STEP_ORDER = ['check', 'form', 'documents', 'selfie', 'done'];
 
-const state = { fields: null, docs: [], selfie: null, submitted: false };
+const state = { checked: false, fields: null, docs: [], selfie: null, submitted: false };
 
 // ---------------- navigation ----------------
 
@@ -51,8 +51,9 @@ function showStep(name, push = true) {
 }
 
 window.addEventListener('popstate', (e) => {
-  const step = e.state?.step || 'form';
+  const step = e.state?.step || 'check';
   if (state.submitted && step !== 'done') return showStep('done');
+  if (step !== 'check' && !state.checked) return showStep('check', false);
   if (step === 'documents' && !state.fields) return showStep('form', false);
   if (step === 'selfie' && !state.docs.some((d) => d.file)) return showStep('documents', false);
   showStep(step, false);
@@ -63,6 +64,27 @@ document.addEventListener('click', (e) => {
 });
 window.addEventListener('beforeunload', (e) => {
   if (state.fields && !state.submitted) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// ---------------- step 0: enterprise checklist ----------------
+// Every director must have a TIN. A director without one must submit Form
+// TIN 2 first, so "No" blocks the enterprise application until they have.
+
+const checkForm = $('#check-form');
+function updateDirectorCheck() {
+  const v = checkForm.elements.directors_tin.value;
+  $('#directors-stop').hidden = v !== 'no';
+  $('#check-next').disabled = v === 'no';
+  if (v) $('#check-error').hidden = true;
+}
+checkForm.addEventListener('change', updateDirectorCheck);
+checkForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = checkForm.elements.directors_tin.value;
+  $('#check-error').hidden = !!v;
+  if (!v || v === 'no') return;
+  state.checked = true;
+  showStep('form');
 });
 
 // ---------------- step 1: the form ----------------
@@ -193,7 +215,7 @@ const PEOPLE = {
   },
   directors: {
     table: '#directors-table', cols: [
-      ['surname', 'Surname', ''], ['given', 'Given names', ''], ['tin', 'TIN (if they have one)', 'numeric'],
+      ['surname', 'Surname', ''], ['given', 'Given names', ''], ['tin', 'TIN or TIN 2 reference *', ''],
     ], rows: [],
   },
 };
@@ -205,7 +227,7 @@ function renderPeople(kind) {
   box.innerHTML = p.rows.map((r, i) => `
     <div class="person-row" data-i="${i}">
       <div class="doc-num">${i + 1}</div>
-      ${p.cols.map(([c, label, im]) => `<label>${esc(label)}<input data-col="${c}" value="${esc(r[c])}"${im ? ` inputmode="${im}"` : ''}${c === 'tin' ? ' maxlength="9"' : ''}></label>`).join('')}
+      ${p.cols.map(([c, label, im]) => `<label>${esc(label)}<input data-col="${c}" value="${esc(r[c])}"${im ? ` inputmode="${im}"` : ''}${c === 'tin' ? (kind === 'directors' ? ' maxlength="20" placeholder="123456789 or TIN2-…" autocapitalize="characters"' : ' maxlength="9"') : ''}></label>`).join('')}
       ${kind === 'directors' ? `<label>Resident of PNG?<select data-col="resident">${['', 'Yes', 'No'].map((v) => opt(v, v || 'Select…', r.resident === v)).join('')}</select></label>` : ''}
       <button type="button" class="btn btn-small btn-ghost" data-remove aria-label="Remove row ${i + 1}">Remove</button>
     </div>`).join('') || '<p class="hint">No one listed yet.</p>';
@@ -703,5 +725,5 @@ async function submitDemo() {
 
 $('#print-btn').addEventListener('click', () => window.print());
 
-history.replaceState({ step: 'form' }, '', location.pathname);
-showStep('form', false);
+history.replaceState({ step: 'check' }, '', location.pathname);
+showStep('check', false);

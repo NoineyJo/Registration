@@ -235,3 +235,13 @@ fieldset.greyed { background: #f3f4f6; }
 fieldset.greyed > :not(legend):not(.greyed-note) { opacity: .45; pointer-events: none; }
 .greyed-note { background: #fff; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 6px; font-size: .9rem; margin: 0 0 12px; }
 .lead.wide-lead { max-width: none; }
+
+/* Enterprise checklist: director TIN question and stop box */
+.director-check { border: 0; padding: 0; margin: 18px 0 0; }
+.director-check .hint { margin: 0 0 8px; }
+.stop-box { background: #fdecea; border-left: 6px solid var(--err); border-radius: 8px; padding: 12px 16px; margin: 14px 0; }
+.stop-box h3 { margin: 0 0 6px; color: var(--err); }
+.stop-box ol { margin: 8px 0; padding-left: 22px; }
+.stop-box .actions { margin-top: 10px; }
+.director-note { background: #fdf3dc; border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0 14px; }
+.director-note p { margin: 4px 0; }

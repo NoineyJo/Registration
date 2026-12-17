@@ -253,6 +253,10 @@ export const DIRECTOR_COLS = ['surname', 'given', 'tin', 'resident'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIN = /^\d{9}$/;
+// A director who has no TIN yet must submit Form TIN 2 first; the TIN 2
+// reference number (e.g. TIN2-20261217-74F183) is then given in place of the TIN.
+export const TIN2_REF = /^TIN2-\d{8}-[0-9A-F]{6}$/;
+export const directorTinOk = (v) => TIN.test(v) || TIN2_REF.test(v);
 const LONG_FIELDS = new Set(['shareholders', 'directors', 'modification_details', 'additional_places']);
 
 // ---------- addresses ----------
@@ -413,8 +417,12 @@ export function validateTin1(input) {
   if (pct > 100.001) errors.push(`The % ownership adds up to ${Math.round(pct * 100) / 100}%, which is more than 100%.`);
   for (const r of directors) {
     if (!r.surname || !r.given) errors.push('Give the surname and given names of every director.');
-    if (r.tin && !TIN.test(r.tin)) errors.push(`The TIN for director ${r.surname} must be 9 digits.`);
+    r.tin = (r.tin || '').replace(/\s+/g, '').toUpperCase();
+    const who = [r.given, r.surname].filter(Boolean).join(' ') || 'each director';
+    if (!r.tin) errors.push(`Director ${who} has no TIN. Every director must have a TIN: a director without one must fill in and submit Form TIN 2 first, then give the TIN 2 reference number here.`);
+    else if (!directorTinOk(r.tin)) errors.push(`For director ${who}, give a 9-digit TIN or a TIN 2 reference number such as TIN2-20261217-74F183.`);
   }
+  f.directors = packRows(directors, DIRECTOR_COLS);
 
   // Authorised person
   need('auth_name', 'Name of the authorised person');

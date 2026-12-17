@@ -56,6 +56,8 @@
     <!-- ============ STEP 1: TIN 2 form ============ -->
     <section class="step" id="step-form" hidden>
       <h1>TIN application – Individual <span class="tag">Form TIN 2</span></h1>
+      <p class="director-note" id="director-note" hidden><strong>Registering as a director of an enterprise?</strong>
+        Complete and submit this individual form first. You will get a TIN 2 reference number to enter in the Directors section of the enterprise form (TIN 1).</p>
       <p class="lead">Fields marked <span class="req">*</span> are required. Complete the form from top to bottom, then select <strong>Next</strong>.</p>
 
       <form id="tin2-form" novalidate>
@@ -440,6 +442,11 @@
         <h1>Thank you<span id="done-name"></span></h1>
         <p>Your TIN application has been received. <strong>This is the end of your application process.</strong></p>
         <p class="ref">Your reference number<br><strong id="done-ref"></strong></p>
+        <div class="director-note" id="done-director" hidden>
+          <p><strong>Director of an enterprise?</strong> Give this reference number to the person completing the enterprise
+            application (Form TIN 1). They enter it in place of your TIN in the Directors section.</p>
+          <p><a href="enterprise.html">Go to the enterprise application (TIN 1) →</a></p>
+        </div>
         <p>Please keep this reference number. An IRC officer will review your application and documents.
           We will contact you if we need more information.</p>
         <p class="hint demo-only" hidden>Demo: this application was saved in this browser. Open the <a href="officer.html">officer view</a> to see it.</p>

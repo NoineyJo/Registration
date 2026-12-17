@@ -27,14 +27,62 @@
 
   <main class="wrap page">
     <ol class="stepper" id="stepper">
+      <li data-step="check">Checklist</li>
       <li data-step="form">Enterprise details</li>
       <li data-step="documents">Documents</li>
       <li data-step="selfie">Selfie</li>
       <li data-step="done">Finished</li>
     </ol>
 
+    <!-- ============ STEP 0: enterprise checklist ============ -->
+    <section class="step" id="step-check">
+      <h1>Enterprise checklist <span class="tag">Before Form TIN 1</span></h1>
+      <p class="lead wide-lead">Check that you have everything below before you start the enterprise application.</p>
+      <form id="check-form" class="card" novalidate>
+        <div class="checklist">
+          <h3>You will need</h3>
+          <ul>
+            <li><strong>An authorised person</strong> to complete the form: the Public Officer, a Director, the General Manager, a Trustee (trusts) or a Partner (partnerships). They must be a PNG citizen. A tax agent cannot sign.</li>
+            <li><strong>The authorised person's proof of identity</strong>: usually a Passport, National ID Card or Driver's Licence, and a camera for a selfie.</li>
+            <li><strong>The enterprise's documents</strong>: the IPA company extract or certificate of incorporation, or the partnership agreement, trust deed or joint venture agreement.</li>
+            <li><strong>The Authorisation Letter</strong> stamped with the Common Seal of the organisation, if the enterprise has one.</li>
+            <li><strong>Addresses</strong> of the principal place of business and any other places of business.</li>
+            <li><strong>Resident shareholders, partners or trustees</strong>: names, shares, % ownership and TINs.</li>
+            <li><strong>Every director's TIN</strong> (see below).</li>
+            <li><strong>Copies of the documents</strong> as PDF, JPG or PNG files (5 MB or less each).</li>
+          </ul>
+        </div>
+
+        <fieldset class="director-check">
+          <legend class="q">Does every director of the enterprise have a TIN? <span class="req">*</span></legend>
+          <p class="hint">All directors, resident or not, must be registered as individuals with IRC and have a TIN.</p>
+          <label class="choice"><input type="radio" name="directors_tin" value="yes" required>
+            <span><strong>Yes</strong><small>Every director has a TIN, or has already submitted Form TIN 2 and has a TIN 2 reference number</small></span></label>
+          <label class="choice"><input type="radio" name="directors_tin" value="no">
+            <span><strong>No</strong><small>One or more directors do not have a TIN yet</small></span></label>
+          <label class="choice"><input type="radio" name="directors_tin" value="none">
+            <span><strong>The enterprise has no directors</strong><small>For example some partnerships, trusts or associations (a company must have directors)</small></span></label>
+        </fieldset>
+
+        <div class="stop-box" id="directors-stop" hidden>
+          <h3>Directors must register first</h3>
+          <p>Each director who does not have a TIN must <strong>fill in and submit Form TIN 2</strong> (individual application)
+            <strong>before</strong> this enterprise application is submitted.</p>
+          <ol>
+            <li>Each director without a TIN completes the individual form, with their own proof of identity and selfie.</li>
+            <li>When it is submitted, they receive a reference number such as <code>TIN2-20261217-74F183</code>.</li>
+            <li>Come back here, choose <strong>Yes</strong>, and enter that reference number in place of the TIN in the Directors section.</li>
+          </ol>
+          <div class="actions"><a class="btn btn-primary" href="register.html?director" target="_blank" rel="noopener">Open the individual form (TIN 2) ↗</a></div>
+        </div>
+
+        <p class="error" id="check-error" hidden>Please answer the question about the directors.</p>
+        <div class="actions"><button class="btn btn-primary" type="submit" id="check-next">Next →</button></div>
+      </form>
+    </section>
+
     <!-- ============ STEP 1: TIN 1 form ============ -->
-    <section class="step" id="step-form">
+    <section class="step" id="step-form" hidden>
       <h1>TIN application – Enterprise <span class="tag">Form TIN 1</span></h1>
       <p class="lead wide-lead">For companies, partnerships, trusts and other organisations. To be completed by the <strong>Public Officer, a Director,
         the General Manager, a Trustee or a Partner</strong> (not a tax agent). Fields marked <span class="req">*</span> are required.</p>
@@ -274,8 +322,9 @@
         <!-- Directors -->
         <fieldset class="card">
           <legend>Directors <small id="directors-req"></small></legend>
-          <p class="hint">List every director, resident or not. All directors must register as individuals and have a TIN.
-            A director without a TIN should apply using the individual form (TIN 2).</p>
+          <p class="hint">List every director, resident or not. <strong>Every director must have a TIN.</strong>
+            A director without one must first fill in and submit the <a href="register.html?director" target="_blank" rel="noopener">individual form (TIN 2) ↗</a>,
+            then give the TIN 2 reference number (for example <code>TIN2-20261217-74F183</code>) in place of the TIN.</p>
           <div id="directors-table"></div>
           <button class="btn btn-small" type="button" id="add-director">+ Add a director</button>
         </fieldset>

@@ -543,5 +543,15 @@ async function submitDemo() {
 $('#print-btn').addEventListener('click', () => window.print());
 
 // ---------------- start ----------------
-history.replaceState({ step: 'type' }, '', location.pathname);
-showStep('type', false);
+// register.html?director comes from the enterprise checklist: a director
+// without a TIN submits TIN 2 first, so skip the Individual/Enterprise question.
+const directorMode = new URLSearchParams(location.search).has('director');
+$('#director-note').hidden = !directorMode;
+$('#done-director').hidden = !directorMode;
+if (directorMode) {
+  history.replaceState({ step: 'type' }, '', location.pathname + location.search);
+  showStep('form');
+} else {
+  history.replaceState({ step: 'type' }, '', location.pathname);
+  showStep('type', false);
+}
