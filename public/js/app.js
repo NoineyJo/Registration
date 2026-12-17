@@ -3,6 +3,7 @@
 // Enterprise opens enterprise.html (Form TIN 1, js/enterprise.js).
 // Nothing is sent to the server until the taxpayer selects Next on the selfie step.
 
+import { initFormPages } from './form-pages.js';
 import { POI, poiCategory, checkPoiRule, makeReference, storedDocName, PNG_PROVINCES, OUTSIDE_PNG, provinceOfTown, OCCUPATIONS, pngDate } from './fields.js';
 import { saveApplication, siteMode } from './demo-store.js';
 import { buildRegisterItem, registerViewUrl } from './register.js';
@@ -80,6 +81,33 @@ $('#type-form').addEventListener('submit', (e) => {
 // ---------------- step 1: TIN 2 form ----------------
 
 const form = $('#tin2-form');
+// One section at a time, with PREV / NEXT (js/form-pages.js).
+const pager = initFormPages(form, {
+  onBackFromFirst: () => showStep('type'),
+  checkSection: (sets) => {
+    applyConditions();
+    if (sets.some((fs) => fs.contains($('#id-error')))) {
+      const e = idProblem(); if (e) return e;
+    }
+    if (sets.some((fs) => fs.contains($('#situation-error')))) {
+      const ok = fieldValue('individual_situation').length > 0;
+      $('#situation-error').hidden = ok;
+      if (!ok) return $('#situation-error');
+    }
+    return null;
+  },
+});
+// Identification: at least one ID; non-PNG citizens must give a passport.
+function idProblem() {
+  const idError = $('#id-error');
+  const nat = form.elements.nationality.value.trim();
+  const needsPassport = !/^papua new guinea$|^png$/i.test(nat) && !fieldValue('id_types').includes('passport');
+  idError.textContent = needsPassport
+    ? 'Non-PNG citizens must provide passport details: tick Passport and enter the passport number.'
+    : 'Tick at least one type of identification and enter its number.';
+  idError.hidden = fieldValue('id_types').length > 0 && !needsPassport;
+  return idError.hidden ? null : idError;
+}
 
 // Place of birth: towns grouped by province, plus "Other". Province of birth: the 22 provinces.
 (function fillBirthPlaceLists() {
@@ -201,27 +229,22 @@ form.addEventListener('submit', (e) => {
   form.classList.add('validated');
   const errors = [];
 
-  const hasId = fieldValue('id_types').length > 0;
-  const idError = $('#id-error');
-  const nat = form.elements.nationality.value.trim();
-  const needsPassport = !/^papua new guinea$|^png$/i.test(nat) && !fieldValue('id_types').includes('passport');
-  idError.textContent = needsPassport
-    ? 'Non-PNG citizens must provide passport details: tick Passport and enter the passport number.'
-    : 'Tick at least one type of identification and enter its number.';
-  idError.hidden = hasId && !needsPassport;
-  if (!idError.hidden) errors.push(idError.textContent);
+  const idError = idProblem();
+  if (idError) errors.push(idError.textContent);
 
   const hasSituation = fieldValue('individual_situation').length > 0;
   $('#situation-error').hidden = hasSituation;
   if (!hasSituation) errors.push('Tick at least one individual situation.');
 
-  const valid = form.checkValidity();
+  // Anything still wrong: open its section and point to it.
+  const bad = pager.firstInvalid();
   const box = $('#form-error');
-  if (!valid || errors.length) {
+  if (bad || errors.length) {
+    const target = bad || idError || $('#situation-error');
+    pager.showField(target);
     box.textContent = 'Please fix the highlighted fields before continuing.';
     box.hidden = false;
-    if (!valid) form.reportValidity();
-    else (idError.hidden ? $('#situation-error') : idError).scrollIntoView({ block: 'center' });
+    if (bad) bad.reportValidity(); else target.scrollIntoView({ block: 'center' });
     return;
   }
   box.hidden = true;

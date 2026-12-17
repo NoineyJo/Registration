@@ -4,6 +4,7 @@
 // The same three modes as the individual form: server (CSV), register
 // (SharePoint through Power Automate) or demo (this browser only).
 
+import { initFormPages } from './form-pages.js';
 import { POI, makeReference, storedDocName, pngDate } from './fields.js';
 import {
   TIN1_FORM_TYPE, TIN1_REASONS, ENTERPRISE_TYPES, AUTHORISED_ROLES, CONTACT_TITLES, LICENCE_TRADE_TYPES,
@@ -90,6 +91,39 @@ checkForm.addEventListener('submit', (e) => {
 // ---------------- step 1: the form ----------------
 
 const form = $('#tin1-form');
+// One section at a time, with PREV / NEXT (js/form-pages.js).
+// The same checks the server runs that involve several fields at once are
+// shown on the section they belong to (e.g. a missing director TIN on
+// "Owners & directors"), not only at the end. Anything else is shown at the end.
+const SECTION_RULES = {
+  'Contacts & tax agent': /^(Main contact|Second contact|The main contact|Tax agent)/,
+  'Places of business': /^(Principal place of business|Additional place|Add the additional places|List at most \d+ additional)/,
+  'Activities & bank': /^(Choose the (business activity|sub-activity|investment)|Number of employees|Investment licence|Bank)/,
+  'Owners & directors': /^(Director |For director |Give the surname and given names of every director|List the |The TIN for |% ownership|Number of shares|The % ownership|List at most \d+ people)/,
+  'Authorised person': /^(The authorised person (must be|cannot)|Name of the authorised|Give at least one identification|Type of the other identification)/,
+};
+const pager = initFormPages(form, {
+  onBackFromFirst: () => showStep('check'),
+  checkSection: (sets) => {
+    applyConditions();
+    const idError = $('#id-error');
+    if (sets.some((fs) => fs.contains(idError))) {
+      idError.hidden = fieldValue('auth_id_types').length > 0;
+      if (!idError.hidden) return idError;
+    }
+    const rule = SECTION_RULES[sets[0].dataset.page];
+    if (rule) {
+      const errs = validateTin1(collectForm()).errors.filter((x) => rule.test(x));
+      if (errs.length) {
+        const box = $('#form-error');
+        box.innerHTML = `Please fix the following before continuing:<ul>${errs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+        box.hidden = false;
+        return box;
+      }
+    }
+    return null;
+  },
+});
 
 (function fillLists() {
   $('#reason-list').innerHTML = TIN1_REASONS.map((r, i) =>
@@ -394,10 +428,12 @@ form.addEventListener('submit', (e) => {
   const idError = $('#id-error');
   idError.hidden = fieldValue('auth_id_types').length > 0;
   const box = $('#form-error');
-  if (!form.checkValidity() || !idError.hidden) {
+  const bad = pager.firstInvalid();
+  if (bad || !idError.hidden) {
+    pager.showField(bad || idError);
     box.textContent = 'Please fix the highlighted fields before continuing.';
     box.hidden = false;
-    if (!form.checkValidity()) form.reportValidity(); else idError.scrollIntoView({ block: 'center' });
+    if (bad) bad.reportValidity(); else idError.scrollIntoView({ block: 'center' });
     return;
   }
   // The same checks the server runs (roles, tables, totals, dates…).

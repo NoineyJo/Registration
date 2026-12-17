@@ -58,11 +58,11 @@
       <h1>TIN application – Individual <span class="tag">Form TIN 2</span></h1>
       <p class="director-note" id="director-note" hidden><strong>Registering as a director of an enterprise?</strong>
         Complete and submit this individual form first. You will get a TIN 2 reference number to enter in the Directors section of the enterprise form (TIN 1).</p>
-      <p class="lead">Fields marked <span class="req">*</span> are required. Complete the form from top to bottom, then select <strong>Next</strong>.</p>
+      <p class="lead">Fields marked <span class="req">*</span> are required. Complete each section, then select <strong>Next</strong>. Use <strong>Prev</strong> to go back, or select a section you have already filled in.</p>
 
       <form id="tin2-form" novalidate>
         <!-- Reason -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Reason">
           <legend>Reason for completing this form</legend>
           <div class="radio-grid">
             <label><input type="radio" name="reason" value="Register an individual as a taxpayer" required checked> Register an individual as a taxpayer</label>
@@ -73,7 +73,7 @@
         </fieldset>
 
         <!-- Personal details -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Personal details">
           <legend>Full name and details of applicant</legend>
           <div class="grid">
             <label>Title <span class="req">*</span>
@@ -130,7 +130,7 @@
         </fieldset>
 
         <!-- Contact -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Contact">
           <legend>Contact details</legend>
           <div class="grid">
             <label>Phone number 1 <span class="req">*</span><input type="tel" name="phone1" required autocomplete="tel" placeholder="+675 7xxx xxxx"></label>
@@ -143,7 +143,7 @@
         </fieldset>
 
         <!-- Identification -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Identification">
           <legend>Identification</legend>
           <fieldset class="inline wrap-opts">
             <legend>Which identification do you have? <span class="req">*</span> <small>(tick all that apply)</small></legend>
@@ -208,7 +208,7 @@
         </fieldset>
 
         <!-- Residency & address -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Residency & address">
           <legend>Residency and address</legend>
           <fieldset class="inline">
             <legend>Are you a resident of Papua New Guinea? <span class="req">*</span></legend>
@@ -247,7 +247,7 @@
         </fieldset>
 
         <!-- Bank -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Bank & fiscal year">
           <legend>Bank information</legend>
           <fieldset class="inline">
             <legend>Do you hold a bank account? <span class="req">*</span></legend>
@@ -296,7 +296,7 @@
         </fieldset>
 
         <!-- Representative -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Representative">
           <legend>Representative information</legend>
           <fieldset class="inline">
             <legend>Is someone representing you (e.g. a tax agent or relative)? <span class="req">*</span></legend>
@@ -330,7 +330,7 @@
         </fieldset>
 
         <!-- Business / activity -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Activities">
           <legend>Business / activity information</legend>
           <fieldset class="inline wrap-opts">
             <legend>Individual situation <span class="req">*</span> <small>(tick all that apply)</small></legend>
@@ -364,7 +364,7 @@
         </fieldset>
 
         <!-- Declaration -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Declaration">
           <legend>Declaration</legend>
           <p class="declaration">I declare that the information that I have provided is true and correct in every detail and discloses a full and complete statement of the facts. I understand that the law imposes heavy penalties for false and misleading statements.</p>
           <div class="grid">
@@ -374,10 +374,7 @@
         </fieldset>
 
         <p class="error" id="form-error" role="alert" hidden></p>
-        <div class="actions">
-          <button class="btn" type="button" data-go="type">← Back</button>
-          <button class="btn btn-primary" type="submit">Next →</button>
-        </div>
+        <div class="actions pager" data-pager></div>
       </form>
     </section>
 

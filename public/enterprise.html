@@ -85,11 +85,11 @@
     <section class="step" id="step-form" hidden>
       <h1>TIN application – Enterprise <span class="tag">Form TIN 1</span></h1>
       <p class="lead wide-lead">For companies, partnerships, trusts and other organisations. To be completed by the <strong>Public Officer, a Director,
-        the General Manager, a Trustee or a Partner</strong> (not a tax agent). Fields marked <span class="req">*</span> are required.</p>
+        the General Manager, a Trustee or a Partner</strong> (not a tax agent). Fields marked <span class="req">*</span> are required. Complete each section, then select <strong>Next</strong>; use <strong>Prev</strong> to go back.</p>
 
       <form id="tin1-form" novalidate>
         <!-- Reason -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Reason">
           <legend>Reason for completing this form</legend>
           <div class="radio-grid" id="reason-list"></div>
           <div data-when="reason!=Register an enterprise as a taxpayer">
@@ -104,7 +104,7 @@
         </fieldset>
 
         <!-- Enterprise information -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Enterprise">
           <legend>Enterprise information</legend>
           <fieldset class="inline">
             <legend>Main enterprise? <span class="req">*</span> <small>Tick Yes if you only have one enterprise, or this is the owner of a group. Tick No if it is a subsidiary.</small></legend>
@@ -125,7 +125,7 @@
         </fieldset>
 
         <!-- Contact information -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Contacts & tax agent">
           <legend>Contact information</legend>
           <h3 class="sub">Main contact <small>(the person responsible for tax affairs – not a tax agent)</small></h3>
           <div class="grid">
@@ -178,7 +178,7 @@
         </fieldset>
 
         <!-- Enterprise identification -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Identification">
           <legend>Enterprise identification details</legend>
           <p class="hint" id="id-help">Details of the enterprise's registration with the Investment Promotion Authority (IPA). What is required depends on the enterprise type.</p>
           <h3 class="sub">Company extract</h3>
@@ -200,7 +200,7 @@
         </fieldset>
 
         <!-- Principal place of business -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Places of business">
           <legend>Principal place of business</legend>
           <p class="hint">Where the enterprise mainly operates. Give the street, the suburb, or both. Choose the city or town: the district, province and country fill in by themselves.</p>
           <div class="addr" id="ppb-addr">
@@ -256,7 +256,7 @@
         </fieldset>
 
         <!-- Activities -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Activities & bank">
           <legend>Enterprise activities</legend>
           <p class="hint">The following is the primary type of business to be conducted under this business name. These activities have been taken from the latest PNG Standard Industry Classification.</p>
           <div class="grid">
@@ -309,7 +309,7 @@
         </fieldset>
 
         <!-- Shareholders -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Owners & directors">
           <legend>Resident <span data-owners>shareholders</span> <small id="owners-req"></small></legend>
           <p class="hint">List only resident <span data-owners>shareholders</span>. All of them must register as individuals and have a TIN.
             For a person, give the surname and given names. For a company or trust, give its trading name and registered name.</p>
@@ -330,7 +330,7 @@
         </fieldset>
 
         <!-- Authorised person -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Authorised person">
           <legend>Authorised person</legend>
           <p class="hint">The person submitting this application. They must be authorised by the enterprise, must be a
             citizen of Papua New Guinea, and must be the Public Officer, a Director, the General Manager, a Trustee (trusts only)
@@ -377,7 +377,7 @@
         </fieldset>
 
         <!-- Declaration -->
-        <fieldset class="card">
+        <fieldset class="card" data-page="Declaration">
           <legend>Declaration</legend>
           <p class="declaration">I declare that the information that I have provided is true and correct in every detail and
             discloses a full and complete statement of the facts. I understand that the law imposes heavy penalties for false
@@ -386,10 +386,7 @@
         </fieldset>
 
         <div class="error" id="form-error" role="alert" hidden></div>
-        <div class="actions">
-          <a class="btn" href="register.html">← Back</a>
-          <button class="btn btn-primary" type="submit">Next →</button>
-        </div>
+        <div class="actions pager" data-pager></div>
       </form>
     </section>
 

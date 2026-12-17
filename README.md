@@ -7,7 +7,7 @@ It covers the **Individual (TIN 2)** application and, since 17 Dec 2026, the **E
 
 1. **MyIRC registration page** (`index.html`): the taxpayer clicks **Start TIN registration**, which opens a new page.
 2. **Question** (`register.html`): *I want to register as: A) Individual  B) Enterprise* → **Submit**.
-3. **TIN 2 form**: every section of the paper TIN 2 form, completed from top to bottom → **Next**.
+3. **TIN 2 form**: every section of the paper TIN 2 form, shown one section at a time (9 sections) with **Prev** and **Next** buttons. **Next** checks the section before moving on; the last **Next** goes to the documents.
    Includes the reason for the application, personal details, contact details, identification, residency and addresses, bank, fiscal year, representative, business/activity and the declaration.
 4. **Supporting documents**: the taxpayer uploads PDF, JPG or PNG files (5 MB each, up to 12 files) and picks a document type for each.
    The Proof of Identity rule from the TIN Guide is checked: one List A document; or a certified photo with 2 List B and 3 List C documents; or a certified photo with 1 List B and 5 List C documents. Non-PNG citizens must upload a passport. → **Next**.
@@ -21,6 +21,7 @@ Nothing is sent to the server until step 5, so a half-finished form leaves no pa
 1. On the question page, **B) Enterprise** opens `enterprise.html`.
    It starts with the **Enterprise checklist**: what to have ready, and the question *Does every director of the enterprise have a TIN?*
    **No** stops the application and links to the individual form (`register.html?director`, which skips the question page): each director without a TIN must fill in and submit TIN 2 first.
+   Both forms are shown one section at a time by `js/form-pages.js` (TIN 1 has 9 sections). Rules that involve several fields are checked on their own section, e.g. a missing director TIN on *Owners & directors*.
    In the Directors section every director needs a **9-digit TIN or a TIN 2 reference** (for example `TIN2-20261217-74F183`); the browser and the server both check this.
 2. **TIN 1 form**: every section of the paper TIN 1 form: reason (with the existing TIN for changes, closures and re-prints), enterprise information and type (the 12 on the form plus Savings & Loan Society, Trust and Unit Trust from the Taxpayer Guide), main and second contacts, tax agent, IPA extract and certificate, principal place of business (choosing the city or town fills in its district, province and country from `js/png-places.js`), additional places of business, activities, investment licence, bank, resident shareholders / partners / trustees (with shares, % and TIN), directors, the authorised person and their ID, and the declaration.
    Rules from the Taxpayer Guide: the main contact and the authorised person must be the Public Officer, a Director, the General Manager, a Trustee (trusts only) or a Partner (partnerships only); the authorised person must be a PNG citizen; companies list at least one director; partnerships and trusts list at least one partner / trustee; % ownership cannot pass 100%.

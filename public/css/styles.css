@@ -245,3 +245,27 @@ fieldset.greyed > :not(legend):not(.greyed-note) { opacity: .45; pointer-events:
 .stop-box .actions { margin-top: 10px; }
 .director-note { background: #fdf3dc; border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0 14px; }
 .director-note p { margin: 4px 0; }
+
+/* Long forms shown one section at a time (js/form-pages.js) */
+.form-pages { margin: 0 0 14px; }
+.form-pages-count { margin: 0 0 6px; font-weight: 600; color: var(--accent-ink); font-size: .92rem; }
+.form-pages-bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+.form-pages-bar span { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.form-pages ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.form-pages li > * { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .85rem; padding: 4px 10px 4px 4px;
+  border-radius: 999px; border: 1px solid var(--line); background: #fff; color: #667; }
+.form-pages li > * > span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--line); font-size: .78rem; font-weight: 700; }
+.form-pages li.visited > button { cursor: pointer; color: var(--ink); border-color: var(--accent); }
+.form-pages li.visited > button > span { background: #fdf3dc; color: var(--accent-ink); }
+.form-pages li.visited > button:hover { background: #fdf3dc; }
+.form-pages li.active > * { color: var(--ink); font-weight: 700; border-color: var(--accent); background: #fdf3dc; }
+.form-pages li.active > * > span { background: var(--accent); color: #fff; }
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; position: sticky; bottom: 0;
+  background: rgba(255,255,255,.96); border-top: 1px solid var(--line); padding: 12px 0; margin-top: 8px; z-index: 5; }
+.pager .btn { min-width: 120px; }
+.pager-count { color: #667; font-size: .9rem; }
+@media (max-width: 640px) {
+  .form-pages ol { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .form-pages li > * { white-space: nowrap; }
+  .pager .btn { min-width: 0; flex: 1; }
+}
