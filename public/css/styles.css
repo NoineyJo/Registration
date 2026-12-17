@@ -228,3 +228,4 @@ dd.pre { white-space: pre-line; }
 .addr-grid .row-start { grid-column-start: 1; }
 .addr-grid .row-full { grid-column: 1 / -1; }
 @media (max-width: 600px) { .addr-grid { grid-template-columns: 1fr; } .addr-grid .row-start { grid-column-start: auto; } }
+.contact-postal { margin-top: 14px; }
