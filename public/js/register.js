@@ -71,7 +71,7 @@ const TIN1_LABELS = {
   ppb_contact_same: 'Contact is the same as the main contact', ppb_po_box: 'P.O. Box', ppb_care_of: 'Care of (C/-)',
   has_additional_places: 'Has additional places of business', additional_place_count: 'Additional places of business listed',
   additional_places: 'Additional places of business (name | Section No. | Lot No. | street | suburb | city | district | province | country)',
-  main_activity: 'Main activity', other_activity_1: 'Other activity', other_activity_2: 'Other activity',
+  main_activity: 'Business activity', other_activity_1: 'Other activity', other_activity_2: 'Other activity',
   number_of_employees: 'Number of employees', has_investment_licence: 'Holds an investment licence',
   public_company: 'Publicly traded company', shareholder_count: 'Shareholders / partners / trustees listed',
   shareholders: 'Shareholders / partners / trustees (surname or trading name | given or registered name | shares | % | TIN)',
@@ -160,7 +160,7 @@ export function buildRegisterItem({ reference, fields: f, documents, siteUrl }) 
 // One register row for an enterprise (TIN 1). Only columns that already exist
 // in the register are used, so the list needs no change:
 //   Applicant name = registered name, Business name = trading name,
-//   Individual situation = "Enterprise: <type>", Occupation = main activity,
+//   Individual situation = "Enterprise: <type>", Occupation = business activity,
 //   Phone / E-mail = main contact, Home city / province = principal place of business.
 // Every answer is in "Application details".
 export function buildRegisterItemTin1({ reference, fields: f, documents, siteUrl }) {

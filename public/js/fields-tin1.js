@@ -75,6 +75,27 @@ export const CONTACT_TITLES = [
   'Accountant', 'Administrative Manager', 'C.E.O.', 'C.F.O.', 'Financial Officer', 'General Manager',
   'Lawyer', 'Manager', 'Managing Director', 'Owner', 'President', 'Principal Partner', 'Other',
 ];
+// Major business activity categories: the major divisions of the PNG Standard
+// Industrial Classification (PNGSIC), as listed in "Major Business Activity Categories".
+export const BUSINESS_ACTIVITIES = [
+  'A - AGRICULTURE, HUNTING AND FORESTRY',
+  'B - FISHING',
+  'C - MINING AND QUARRYING',
+  'D - MANUFACTURING',
+  'E - ELECTRICITY, GAS AND WATER SUPPLY',
+  'F - CONSTRUCTION',
+  'G - WHOLESALE and RETAIL TRADE, SALE and REPAIR of MOTOR VEHICLES, MOTOR CYCLES, PERSONAL AND HOUSEHOLD GOODS',
+  'H - HOTELS AND RESTAURANTS',
+  'I - TRANSPORT, STORAGE AND COMMUNICATIONS',
+  'J - FINANCIAL INTERMEDIATION',
+  'K - REAL ESTATE, RENTING AND BUSINESS SERVICE ACTIVITIES',
+  'L - PUBLIC ADMINISTRATION AND DEFENCE, COMPULSORY SOCIAL SECURITY',
+  'M - EDUCATION',
+  'N - HEALTH AND SOCIAL WORK',
+  'O - OTHER COMMUNITY, SOCIAL AND PERSONAL SERVICE ACTIVITIES',
+  'P - PRIVATE HOUSEHOLDS WITH EMPLOYED PERSONS',
+  'Q - EXTRA-TERRITORIAL ORGANIZATIONS AND BODIES',
+];
 export const LICENCE_TRADE_TYPES = ['Gas', 'Mining - Non-Precious Metals', 'Mining - Precious Metals', 'Oil'];
 export const AGENT_TAX_TYPES = ['Income Tax', 'G.S.T.', 'Salary or Wages Tax', 'Other'];
 
@@ -336,7 +357,7 @@ export function validateTin1(input) {
   f.additional_places = packRows(places, PLACE_COLS);
   f.additional_place_count = String(places.length);
 
-  need('main_activity', 'Main activity');
+  if (!BUSINESS_ACTIVITIES.includes(f.main_activity)) errors.push('Choose the business activity from the list.');
   if (!/^\d{1,7}$/.test(f.number_of_employees)) errors.push('Number of employees must be a whole number (0 or more).');
 
   if (f.has_investment_licence === 'Yes') {

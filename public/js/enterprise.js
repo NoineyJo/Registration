@@ -7,7 +7,7 @@
 import { POI, makeReference, storedDocName, pngDate } from './fields.js';
 import {
   TIN1_FORM_TYPE, TIN1_REASONS, ENTERPRISE_TYPES, AUTHORISED_ROLES, CONTACT_TITLES, LICENCE_TRADE_TYPES,
-  AGENT_TAX_TYPES, REQUIRED_ENTITY_DOCS, DOC_GROUPS, OFFICIAL_DOCS, acceptedEntityDocs, roleAllowed, ownersLabel,
+  AGENT_TAX_TYPES, BUSINESS_ACTIVITIES, REQUIRED_ENTITY_DOCS, DOC_GROUPS, OFFICIAL_DOCS, acceptedEntityDocs, roleAllowed, ownersLabel,
   needsExtract, needsCertificate, docKey, parseDocKey, docLabel, docShortName, checkTin1Documents,
   validateTin1, packRows, SHAREHOLDER_COLS, DIRECTOR_COLS, MAX_PEOPLE, PLACE_COLS, MAX_PLACES,
 } from './fields-tin1.js';
@@ -74,6 +74,7 @@ const form = $('#tin1-form');
     `<label><input type="radio" name="reason" value="${esc(r)}" required${i === 0 ? ' checked' : ''}> ${esc(r)}</label>`).join('');
   $('#enterprise-type').insertAdjacentHTML('beforeend', ENTERPRISE_TYPES.map((t) => opt(t)).join(''));
   $$('[data-titles]').forEach((s) => s.insertAdjacentHTML('beforeend', CONTACT_TITLES.map((t) => opt(t)).join('')));
+  $('#business-activity').insertAdjacentHTML('beforeend', BUSINESS_ACTIVITIES.map((t) => opt(t)).join(''));
   $('#trade-type').insertAdjacentHTML('beforeend', LICENCE_TRADE_TYPES.map((t) => opt(t)).join(''));
   $('#agent-types').innerHTML = AGENT_TAX_TYPES.map((t) =>
     `<label><input type="checkbox" name="agent_tax_types" value="${esc(t)}"> ${esc(t)}</label>`).join('');

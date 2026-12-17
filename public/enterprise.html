@@ -213,7 +213,9 @@
           <legend>Enterprise activities</legend>
           <p class="hint">The following is the primary type of business to be conducted under this business name. These activities have been taken from the latest PNG Standard Industry Classification.</p>
           <div class="grid">
-            <label class="span-2">Main activity <span class="req">*</span><small>The activity that earns the most revenue</small><input name="main_activity" list="activities" required></label>
+            <label class="span-all">Business activity <span class="req">*</span><small>The activity that earns the most revenue</small>
+              <select name="main_activity" id="business-activity" required><option value="">Select business activity…</option></select>
+            </label>
             <label>Other activity<input name="other_activity_1" list="activities"></label>
             <label>Other activity<input name="other_activity_2" list="activities"></label>
             <label>Number of employees <span class="req">*</span><small>Including casual and temporary staff</small><input type="number" name="number_of_employees" min="0" max="9999999" step="1" inputmode="numeric" required></label>
